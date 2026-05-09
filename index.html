@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Prakriti Project — Member Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sage:#4a7c6f;--sage-d:#355a50;--sage-l:#e8f0ee;--sage-m:#b8d4cc;
+  --earth:#c97d3a;--earth-d:#a06228;--earth-l:#f5e9d8;--earth-m:#e8c89a;
+  --cream:#faf8f4;--cream-d:#f0ebe1;--white:#ffffff;
+  --char:#2c2c2a;--char-m:#4a4a46;--muted:#7a7a74;--muted-l:#b0b0a8;
+  --bdr:rgba(74,124,111,0.14);--bdr-s:rgba(74,124,111,0.26);
+  --purple:#5e4b9e;--purple-l:#ede8f5;
+  --red:#a03a1e;--red-l:#f5ebe8;--red-m:#e8c4ba;
+  --blue:#1a6fa8;--blue-l:#e3f0f9;
+  --green:#2e7d4f;--green-l:#e3f5eb;
+  --sw:240px;--hh:58px;
+}
+html{font-size:15px}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--char);min-height:100vh;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--sage-m);border-radius:10px}
+
+/* HEADER */
+.hdr{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--white);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 20px;z-index:200;gap:14px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-mark{width:34px;height:34px;background:var(--sage);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:18px;height:18px}
+.logo-text .brand{font-family:'Playfair Display',serif;font-size:15px;font-weight:500;color:var(--char);letter-spacing:.02em;display:block}
+.logo-text .sub{font-size:9.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-top:2px}
+.hdiv{width:1px;height:26px;background:var(--bdr);margin:0 2px}
+.hnav{display:flex;align-items:center;gap:2px}
+.nb{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);background:none;border:none;padding:6px 11px;border-radius:6px;cursor:pointer;transition:all .16s;display:flex;align-items:center;gap:5px}
+.nb:hover{background:var(--sage-l);color:var(--sage)}
+.nb.active{background:var(--sage-l);color:var(--sage);font-weight:500}
+.nb svg{width:13px;height:13px;flex-shrink:0}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.hdate{font-size:11.5px;color:var(--muted)}
+.rbadge{background:var(--earth-l);color:var(--earth);font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;border:1px solid var(--earth-m);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .16s}
+.rbadge:hover{background:var(--earth-m)}
+.rbadge::before{content:'';width:6px;height:6px;background:var(--earth);border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* LAYOUT */
+.app{display:flex;margin-top:var(--hh);min-height:calc(100vh - var(--hh))}
+.sidebar{width:var(--sw);background:var(--white);border-right:1px solid var(--bdr);flex-shrink:0;position:fixed;top:var(--hh);bottom:0;left:0;overflow-y:auto;padding:16px 0;display:flex;flex-direction:column}
+.slabel{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted-l);padding:0 16px;margin-bottom:5px;margin-top:16px}
+.slabel:first-child{margin-top:0}
+.slink{display:flex;align-items:center;gap:8px;padding:7px 16px;font-size:13px;color:var(--char-m);text-decoration:none;border-left:3px solid transparent;transition:all .14s;cursor:pointer;background:none;border-top:none;border-right:none;border-bottom:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.slink:hover{background:var(--sage-l);color:var(--sage)}
+.slink.active{background:var(--sage-l);color:var(--sage);border-left-color:var(--sage);font-weight:500}
+.slink svg{width:14px;height:14px;flex-shrink:0;opacity:.7}
+.slink.active svg{opacity:1}
+.scnt{margin-left:auto;font-size:10px;font-weight:500;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;background:var(--sage);color:var(--white)}
+.scnt.earth{background:var(--earth)}
+.scnt.red{background:var(--red)}
+.scnt.purple{background:var(--purple)}
+.sfooter{margin-top:auto;padding:14px 16px;border-top:1px solid var(--bdr)}
+.sfooter p{font-size:10.5px;color:var(--muted-l);font-style:italic;line-height:1.5}
+
+/* FUN FACT STRIP */
+.fun-strip{background:var(--sage);padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.85)}
+.fun-strip .fun-label{background:rgba(255,255,255,.18);color:white;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;letter-spacing:.05em;flex-shrink:0}
+.fun-strip .fun-text{flex:1}
+.fun-strip .fun-next{background:none;border:none;color:rgba(255,255,255,.6);cursor:pointer;font-size:11px;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.fun-strip .fun-next:hover{color:white}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;padding:22px 24px 40px;max-width:1200px}
+
+/* VIEWS */
+.view{display:none}
+.view.active{display:block}
+
+/* PAGE HEADER */
+.pg-head{margin-bottom:20px}
+.pg-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;color:var(--char);margin-bottom:3px}
+.pg-sub{font-size:12px;color:var(--muted)}
+
+/* METRIC CARDS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:20px}
+.mc{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.mc::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sage);opacity:0;transition:opacity .18s}
+.mc:hover{box-shadow:0 2px 14px rgba(74,124,111,.1);transform:translateY(-1px)}
+.mc:hover::after,.mc.sel::after{opacity:1}
+.mc.earth-a::after{background:var(--earth)}
+.mc.earth-a{border-color:var(--earth-m)}
+.mc.purple-a::after{background:var(--purple)}
+.mc.red-a::after{background:var(--red)}
+.mc.red-a{border-color:var(--red-m)}
+.mc-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.mc-icon svg{width:15px;height:15px}
+.mc-icon.sage{background:var(--sage-l);color:var(--sage)}
+.mc-icon.earth{background:var(--earth-l);color:var(--earth)}
+.mc-icon.purple{background:var(--purple-l);color:var(--purple)}
+.mc-icon.red{background:var(--red-l);color:var(--red)}
+.mc-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.mc-val{font-size:30px;font-weight:300;line-height:1;margin-bottom:4px}
+.mc-val.sage{color:var(--sage)}.mc-val.earth{color:var(--earth)}.mc-val.purple{color:var(--purple)}.mc-val.red{color:var(--red)}
+.mc-action{font-size:10.5px;color:var(--muted-l)}
+
+/* CHARTS ROW */
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:20px}
+.chart-card{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:18px}
+.chart-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.chart-toggle{display:flex;gap:4px}
+.ctbtn{font-family:'DM Sans',sans-serif;font-size:10px;padding:3px 8px;border-radius:5px;border:1px solid var(--bdr);background:transparent;color:var(--muted);cursor:pointer}
+.ctbtn.active{background:var(--sage);color:white;border-color:var(--sage)}
+
+.charts-row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px}
+
+/* INSIGHT STRIP */
+.insight-strip{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:16px 20px;margin-bottom:20px}
+.insight-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.insight-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.insights-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.insights-scroll::-webkit-scrollbar{height:3px}
+.insight-card{background:var(--cream);border:1px solid var(--bdr);border-radius:8px;padding:11px 14px;min-width:220px;flex-shrink:0;cursor:pointer;transition:all .15s}
+.insight-card:hover{border-color:var(--sage-m);background:var(--sage-l)}
+.ic-tag{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;margin-bottom:6px;display:inline-block}
+.ic-tag.unusual{background:var(--earth-l);color:var(--earth)}
+.ic-tag.milestone{background:var(--sage-l);color:var(--sage)}
+.ic-tag.alert{background:var(--red-l);color:var(--red)}
+.ic-text{font-size:12px;color:var(--char);line-height:1.4}
+.ic-meta{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+/* MEMBERS PAGE */
+.member-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.search-wrap{flex:1;min-width:200px;background:var(--white);border:1px solid var(--bdr);border-radius:7px;display:flex;align-items:center;gap:8px;padding:0 12px;transition:border-color .16s}
+.search-wrap:focus-within{border-color:var(--sage-m)}
+.search-wrap svg{color:var(--muted-l);flex-shrink:0;width:13px;height:13px}
+.search-wrap input{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--char);background:transparent;padding:9px 0}
+.search-wrap input::placeholder{color:var(--muted-l)}
+.filters{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.fbtn{font-family:'DM Sans',sans-serif;font-size:11.5px;padding:6px 13px;border-radius:20px;border:1px solid var(--bdr);background:var(--white);color:var(--muted);cursor:pointer;transition:all .16s}
+.fbtn:hover{border-color:var(--sage-m);color:var(--sage)}
+.fbtn.active{background:var(--sage);color:white;border-color:var(--sage)}
+.fbtn.earth.active{background:var(--earth);border-color:var(--earth)}
+.fbtn.purple.active{background:var(--purple);border-color:var(--purple)}
+.fbtn.red.active{background:var(--red);border-color:var(--red)}
+.day-filter{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.day-filter select{font-family:'DM Sans',sans-serif;font-size:11.5px;border:1px solid var(--bdr);border-radius:5px;padding:4px 7px;background:var(--white);color:var(--char);cursor:pointer;outline:none}
+
+.member-grid{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start}
+.member-panel{background:var(--white);border:1px solid var(--bdr);border-radius:10px;overflow:hidden}
+.mp-head{padding:12px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.mp-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:400;color:var(--char)}
+.mp-count{font-size:11.5px;color:var(--muted)}
+.member-list{display:flex;flex-direction:column}.member-page-ctrl{display:flex;align-items:center;gap:8px;padding:10px 18px;border-top:1px solid var(--bdr);font-size:12px;color:var(--muted)}.page-btn{font-family:'DM Sans',sans-serif;font-size:11.5px;padding:4px 10px;border-radius:6px;border:1px solid var(--bdr);background:var(--white);color:var(--muted);cursor:pointer;transition:all .15s}.page-btn:hover{border-color:var(--sage-m);color:var(--sage)}.page-btn.active{background:var(--sage);color:white;border-color:var(--sage)}.page-btn:disabled{opacity:.4;cursor:default}
+.mrow{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--bdr);cursor:pointer;transition:all .13s}
+.mrow:last-child{border-bottom:none}
+.mrow:hover{background:var(--cream)}
+.mrow.sel{background:var(--sage-l);border-left:3px solid var(--sage);padding-left:15px}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;letter-spacing:.03em}
+.av.sage{background:var(--sage-l);color:var(--sage)}.av.earth{background:var(--earth-l);color:var(--earth)}.av.purple{background:var(--purple-l);color:var(--purple)}.av.red{background:var(--red-l);color:var(--red)}
+.mi{flex:1;min-width:0}
+.mi-name{font-size:13.5px;font-weight:500;color:var(--char);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi-meta{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:5px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
+.tag.order1{background:var(--sage-l);color:var(--sage)}
+.tag.order2{background:var(--blue-l);color:var(--blue)}
+.tag.order3{background:var(--earth-l);color:var(--earth)}
+.tag.order5{background:var(--purple-l);color:var(--purple)}
+.tag.lapsed,.tag.risk{background:var(--red-l);color:var(--red)}
+.tag.champion{background:#f5f0ff;color:#5e4b9e}
+.tag.loyal{background:var(--sage-l);color:var(--sage-d)}
+.tag.growing{background:var(--blue-l);color:var(--blue)}
+.tag.new{background:var(--cream-d);color:var(--char-m)}
+.tag.days{background:var(--cream-d);color:var(--char-m)}
+.tag.days.warn{background:#fff8e1;color:#a06228}
+.tag.days.danger{background:var(--red-l);color:var(--red)}
+.mr{text-align:right;flex-shrink:0}
+.mr-amt{font-size:13px;font-weight:500;color:var(--char)}
+.mr-date{font-size:10.5px;color:var(--muted-l);margin-top:2px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px}
+
+/* RIGHT DETAIL PANEL */
+.detail-panel{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(var(--hh) + 22px)}
+.pc{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px}
+.pc-title{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted-l);margin-bottom:13px}
+
+/* JOURNEY TRACK (horizontal) */
+.journey-track{overflow-x:auto;padding-bottom:8px}
+.jtrack{display:flex;align-items:flex-start;min-width:max-content;gap:0}
+.jnode{display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:90px}
+.jdot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;transition:all .18s;position:relative;z-index:1}
+.jdot.done{background:var(--sage);color:white}
+.jdot.current{background:var(--earth-l);color:var(--earth);border:2px solid var(--earth)}
+.jdot.upcoming{background:var(--cream-d);color:var(--muted-l);border:2px solid var(--bdr)}
+.jline{height:2px;flex:1;background:var(--bdr);margin-top:14px;min-width:30px}
+.jline.done{background:var(--sage-m)}
+.jnode-label{font-size:10px;color:var(--muted);margin-top:5px;text-align:center;line-height:1.3;max-width:80px}
+.jnode-date{font-size:9.5px;color:var(--sage);margin-top:2px;text-align:center}
+.jnode-amt{font-size:9.5px;color:var(--char-m);text-align:center}
+.jtrack-row{display:flex;align-items:center}
+
+/* ORDER EXPAND */
+.order-expand{background:var(--cream);border:1px solid var(--bdr);border-radius:7px;padding:10px 12px;margin-top:8px;display:none}
+.order-expand.open{display:block}
+.oe-item{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bdr);font-size:11.5px}
+.oe-item:last-child{border-bottom:none}
+.oe-name{color:var(--char);flex:1}
+.oe-pp{font-size:9.5px;background:var(--sage-l);color:var(--sage);padding:1px 5px;border-radius:3px;margin-left:4px;flex-shrink:0}
+.oe-qty{color:var(--muted);margin:0 10px;flex-shrink:0}
+.oe-price{color:var(--char);font-weight:500;flex-shrink:0}
+
+/* PROFILE TAGS */
+.ptags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bdr);font-size:12px}
+.info-row:last-child{border-bottom:none}
+.ir-label{color:var(--muted)}.ir-val{color:var(--char);font-weight:500}
+.ir-val.sage{color:var(--sage)}
+.lapsed-alert{background:var(--red-l);border:1px solid var(--red-m);border-radius:7px;padding:9px 12px;font-size:12px;color:var(--red);margin-top:12px;line-height:1.5}
+.wa-btn{display:flex;align-items:center;justify-content:space-between;width:100%;font-family:'DM Sans',sans-serif;font-size:12.5px;padding:10px 14px;border-radius:7px;border:1px solid var(--sage);background:var(--sage-l);color:var(--sage);cursor:pointer;margin-top:10px;transition:all .18s;font-weight:500}
+.wa-btn:hover{background:var(--sage);color:white}
+
+/* REPORTS PAGE */
+.report-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.date-pick{font-family:'DM Sans',sans-serif;font-size:13px;border:1px solid var(--bdr);border-radius:7px;padding:8px 12px;background:var(--white);color:var(--char);cursor:pointer;outline:none}
+.date-pick:focus{border-color:var(--sage-m)}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.report-card{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:18px}
+.report-card.full{grid-column:1/-1}
+.rc-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted-l);margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid var(--bdr)}
+.rc-empty{font-size:12.5px;color:var(--muted-l);padding:8px 0}
+.r-member-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.r-member-row:last-child{border-bottom:none}
+.r-name{font-size:13px;font-weight:500;color:var(--char)}
+.r-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.r-flag{margin-left:auto;font-size:11px;font-weight:500;flex-shrink:0}
+.r-flag.sage{color:var(--sage)}.r-flag.earth{color:var(--earth)}.r-flag.red{color:var(--red)}.r-flag.purple{color:var(--purple)}
+
+.unusual-row{background:var(--cream);border:1px solid var(--bdr);border-radius:7px;padding:11px 14px;margin-bottom:8px}
+.unusual-row:last-child{margin-bottom:0}
+.ur-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ur-tag{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;background:var(--earth-l);color:var(--earth)}
+.ur-name{font-size:13px;font-weight:500;color:var(--char)}
+.ur-detail{font-size:12px;color:var(--muted)}
+
+.report-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.rs-card{background:var(--white);border:1px solid var(--bdr);border-radius:8px;padding:13px 16px}
+.rs-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted-l);margin-bottom:3px}
+.rs-val{font-size:22px;font-weight:300;color:var(--char)}
+.rs-val.sage{color:var(--sage)}.rs-val.earth{color:var(--earth)}
+
+/* PINCODE TABLE */
+.zip-table{width:100%;font-size:12px;border-collapse:collapse}
+.zip-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted-l);font-weight:400;padding:5px 0;border-bottom:1px solid var(--bdr)}
+.zip-table td{padding:6px 0;border-bottom:1px solid var(--bdr)}
+.zip-table tr:last-child td{border-bottom:none}
+.zip-bar{height:6px;background:var(--sage-m);border-radius:3px;display:inline-block;vertical-align:middle;margin-left:6px}
+
+
+/* PINCODE HEATMAP PAGE */
+.heatmap-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.hm-bar-wrap{display:flex;flex-direction:column;gap:6px;max-height:520px;overflow-y:auto;padding-right:4px}
+.hm-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bdr)}
+.hm-row:last-child{border-bottom:none}
+.hm-zip{font-size:13px;font-weight:500;color:var(--char);min-width:62px}
+.hm-area{font-size:11px;color:var(--muted);flex:1;min-width:100px}
+.hm-count{font-size:12px;font-weight:500;color:var(--sage);min-width:22px;text-align:right}
+.hm-bar-outer{flex:2;height:8px;background:var(--cream-d);border-radius:4px;overflow:hidden;min-width:60px}
+.hm-bar-inner{height:100%;background:var(--sage);border-radius:4px;transition:width .3s}
+.hm-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.hm-stat{background:var(--cream-d);border-radius:8px;padding:12px 15px}
+.hm-stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted-l);margin-bottom:3px}
+.hm-stat-val{font-size:20px;font-weight:300;color:var(--char)}
+.hm-stat-val.sage{color:var(--sage)}
+.hm-cluster{margin-bottom:16px}
+.hm-cluster-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-l);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--bdr)}
+.hm-cluster-chips{display:flex;flex-wrap:wrap;gap:6px}
+.hm-chip{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--sage-l);color:var(--sage);border:1px solid var(--sage-m)}
+.hm-chip.hot{background:var(--earth-l);color:var(--earth);border-color:var(--earth-m)}
+.hm-chip.warm{background:#fff8e1;color:#8a6000;border-color:#e8d080}
+.month-tile{background:var(--white);border:1px solid var(--bdr);border-radius:9px;padding:12px 16px;min-width:100px;flex:1;cursor:default}
+.month-tile.current{border-color:var(--sage-m);background:var(--sage-l)}
+.month-tile.done{background:#edf7f0;border-color:#a8d8b8}
+.mt-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-l);margin-bottom:4px}
+.mt-val{font-size:22px;font-weight:300;color:var(--char)}
+.mt-val.sage{color:var(--sage)}
+.mt-val.done{color:#2e7060}
+.mt-sub{font-size:10px;color:var(--muted-l);margin-top:3px}
+.prog-section{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:20px 22px;margin-bottom:14px}
+.prog-section-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted-l);margin-bottom:16px;padding-bottom:9px;border-bottom:1px solid var(--bdr)}
+.prog-item{margin-bottom:18px}
+.prog-item:last-child{margin-bottom:0}
+.prog-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px}
+.prog-name{font-size:13.5px;font-weight:500;color:var(--char)}
+.prog-pct{font-size:12px;font-weight:500}
+.prog-pct.good{color:var(--sage)}.prog-pct.warn{color:var(--earth)}.prog-pct.bad{color:var(--red)}
+.prog-track{height:10px;background:var(--cream-d);border-radius:5px;overflow:hidden;margin-bottom:4px;position:relative}
+.prog-fill{height:100%;border-radius:5px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.prog-fill.good{background:var(--sage)}.prog-fill.warn{background:var(--earth)}.prog-fill.bad{background:var(--red)}
+.prog-target-line{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,0,0,.18);border-radius:1px}
+.prog-meta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted-l)}
+.prog-target-label{font-size:10px;color:var(--muted-l)}
+.momentum-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mom-card{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px}
+.mom-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-l);margin-bottom:10px}
+.mom-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
+.mom-row:last-child{margin-bottom:0}
+.mom-label{color:var(--char-m)}
+.mom-val{font-weight:500;color:var(--char)}
+.mom-delta{font-size:11px;font-weight:500;padding:2px 7px;border-radius:20px}
+.mom-delta.up{background:var(--sage-l);color:var(--sage)}.mom-delta.down{background:var(--red-l);color:var(--red)}.mom-delta.flat{background:var(--cream-d);color:var(--muted)}
+.tag.called{background:#e3f5eb;color:#2e7d4f}
+.tag.called-converted{background:#c8f0d8;color:#1a5c38;font-weight:600}
+.call-transcript{font-size:11.5px;color:var(--char-m);line-height:1.6;background:var(--cream);border-radius:6px;padding:10px 12px;margin-top:8px;max-height:160px;overflow-y:auto;border:1px solid var(--bdr)}
+
+/* CALLS IMPACT PAGE */
+.ci-hero{background:linear-gradient(135deg,var(--sage) 0%,#2e5c50 100%);border-radius:12px;padding:24px 28px;margin-bottom:20px;position:relative;overflow:hidden}
+.ci-hero::before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:rgba(255,255,255,.05);border-radius:50%}
+.ci-hero-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;color:white;margin-bottom:4px}
+.ci-hero-sub{font-size:12px;color:rgba(255,255,255,.65);margin-bottom:20px}
+.ci-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:relative;z-index:1}
+.ci-stat{text-align:center;padding:14px;background:rgba(255,255,255,.1);border-radius:9px;border:1px solid rgba(255,255,255,.15)}
+.ci-stat-num{font-size:28px;font-weight:300;color:white;line-height:1}
+.ci-stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.6);margin-top:4px}
+
+.ci-section{margin-bottom:20px}
+.ci-section-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:400;color:var(--char);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--bdr)}
+
+.quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.quote-card{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:18px 20px;position:relative;overflow:hidden}
+.quote-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px}
+.quote-card.sage::before{background:var(--sage)}
+.quote-card.earth::before{background:var(--earth)}
+.quote-card.purple::before{background:var(--purple)}
+.quote-tag{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;margin-bottom:10px;letter-spacing:.03em}
+.quote-tag.sage{background:var(--sage-l);color:var(--sage)}
+.quote-tag.earth{background:var(--earth-l);color:var(--earth)}
+.quote-tag.purple{background:var(--purple-l);color:var(--purple)}
+.quote-text{font-size:13.5px;color:var(--char);line-height:1.6;font-style:italic;margin-bottom:10px}
+.quote-text::before{content:'"';font-size:28px;color:var(--sage-m);line-height:0;vertical-align:-10px;margin-right:3px}
+.quote-text::after{content:'"';font-size:28px;color:var(--sage-m);line-height:0;vertical-align:-10px;margin-left:3px}
+.quote-name{font-size:12px;font-weight:500;color:var(--char-m)}
+.quote-meta{font-size:11px;color:var(--muted-l);margin-top:2px;line-height:1.4}
+
+.journey-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.journey-period{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:16px 14px;text-align:center}
+.jp-period{font-size:11px;font-weight:500;color:var(--char);margin-bottom:3px}
+.jp-calls{font-size:24px;font-weight:300;color:var(--sage);line-height:1}
+.jp-calls-label{font-size:10px;color:var(--muted-l);margin-bottom:10px}
+.jp-conv{font-size:18px;font-weight:500;margin-bottom:2px}
+.jp-conv-label{font-size:10px;color:var(--muted-l);margin-bottom:8px}
+.jp-bar{height:6px;background:var(--cream-d);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.jp-bar-fill{height:100%;border-radius:3px;background:var(--sage)}
+.jp-note{font-size:10px;color:var(--muted-l);line-height:1.4}
+
+.member-tag-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mtg-card{background:var(--white);border:1px solid var(--bdr);border-radius:9px;padding:13px 15px;display:flex;align-items:center;gap:10px}
+.mtg-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.mtg-info{flex:1;min-width:0}
+.mtg-name{font-size:13px;font-weight:500;color:var(--char);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtg-detail{font-size:11px;color:var(--muted);margin-top:2px}
+.mtg-badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;flex-shrink:0}
+.sidebar{transition:width .25s cubic-bezier(.4,0,.2,1),transform .25s cubic-bezier(.4,0,.2,1)}
+
+
+
+/* UPLOAD PANEL */
+.upload-banner{background:var(--sage);padding:9px 20px;display:flex;align-items:center;gap:12px;font-size:12.5px;color:white;flex-wrap:wrap}
+.upload-banner strong{font-weight:600}
+.ub-btn{background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:5px 12px;font-size:11.5px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.ub-btn:hover{background:rgba(255,255,255,.35)}
+.ub-fresh{font-size:11px;color:rgba(255,255,255,.7);margin-left:auto}
+.upload-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;align-items:center;justify-content:center}
+.upload-modal.open{display:flex}
+.upload-box{background:var(--white);border-radius:12px;padding:28px 30px;width:400px;max-width:92vw}
+.upload-box h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;margin-bottom:5px;color:var(--char)}
+.upload-box p{font-size:12.5px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.upload-drop{border:2px dashed var(--sage-m);border-radius:9px;padding:24px;text-align:center;cursor:pointer;background:var(--sage-l);transition:all .2s}
+.upload-drop:hover{border-color:var(--sage)}
+.upload-drop input{display:none}
+.upload-drop svg{width:28px;height:28px;color:var(--sage);margin:0 auto 8px;display:block}
+.upload-drop p{font-size:12.5px;color:var(--sage);margin:0}
+.upload-status{font-size:12.5px;margin-top:10px;padding:9px 13px;border-radius:7px;display:none}
+.upload-status.ok{background:#e3f5eb;color:#1a5c38;display:block}
+.upload-status.err{background:#fdecea;color:#a03a1e;display:block}
+.upload-status.loading{background:var(--cream-d);color:var(--char-m);display:block}
+.upload-close{margin-top:14px;width:100%;padding:8px;background:var(--cream-d);border:1px solid var(--bdr);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:var(--muted)}
+
+@media(max-width:820px){.quote-grid{grid-template-columns:1fr}}
+.call-status-select{font-family:'DM Sans',sans-serif;font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--bdr);background:var(--white);color:var(--muted);cursor:pointer;outline:none;transition:all .18s;margin-left:auto;flex-shrink:0}
+.call-status-select.called{background:var(--sage-l);color:var(--sage);border-color:var(--sage-m);font-weight:500}
+.call-status-select.not-called{background:var(--earth-l);color:var(--earth);border-color:var(--earth-m)}
+.carried-badge{font-size:10px;background:#fff3e0;color:#e65100;border:1px solid #ffcc80;padding:2px 7px;border-radius:20px;margin-left:6px;font-weight:500;flex-shrink:0}
+@media(max-width:900px){@media(max-width:900px){@media(max-width:900px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding:14px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .charts-row,.charts-row2,.member-grid,.report-grid{grid-template-columns:1fr}
+  .report-summary{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="6" r="3.5" fill="white" opacity=".92"/>
+        <path d="M3 17c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="white" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".72"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <span class="brand">Prakriti Project</span>
+      <span class="sub">by Satvic Movement</span>
+    </div>
+  </a>
+  <div class="hdiv"></div>
+  <nav class="hnav">
+    <button class="nb active" onclick="showPage('dashboard',this)">
+      <svg viewBox="0 0 13 13" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="7" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="7" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="7" y="7" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+      Dashboard
+    </button>
+    <button class="nb" onclick="showPage('members',this)">
+      <svg viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="4.5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 12c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Members
+    </button>
+    <button class="nb" onclick="showPage('reports',this)">
+      <svg viewBox="0 0 13 13" fill="none"><rect x="1" y="1" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 5h5M4 7.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Reports
+    </button>
+  </nav>
+  <div class="hright">
+    <span class="hdate">Last data: 5 May 2026</span>
+    <div class="rbadge" onclick="showPage('reports',document.querySelectorAll('.nb')[2])">Report Ready</div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<!-- UPLOAD BANNER -->
+<div class="upload-banner">
+  <strong>🌾 Prakriti CRM</strong>
+  <span id="freshness-text" style="font-size:11.5px;color:rgba(255,255,255,.8)">Loading...</span>
+  <button class="ub-btn" onclick="openUpload('orders')">⬆ Update Orders</button>
+  <button class="ub-btn" onclick="openUpload('calls')">⬆ Update Calls</button>
+</div>
+
+<!-- ORDERS UPLOAD MODAL -->
+<div class="upload-modal" id="upload-modal-orders">
+  <div class="upload-box">
+    <h3>Upload Shopify Orders</h3>
+    <p>Go to Shopify → Orders → Export → All orders → CSV for Excel. Download that file, then drop it here.</p>
+    <div class="upload-drop" onclick="document.getElementById('orders-file').click()">
+      <input type="file" id="orders-file" accept=".csv" onchange="doUpload('orders',this)">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V8m0-0l-3 3m3-3l3 3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <p>Click to choose your CSV file</p>
+    </div>
+    <div class="upload-status" id="orders-status"></div>
+    <button class="upload-close" onclick="closeUpload('orders')">Close</button>
+  </div>
+</div>
+
+<!-- CALLS UPLOAD MODAL -->
+<div class="upload-modal" id="upload-modal-calls">
+  <div class="upload-box">
+    <h3>Upload Call Transcripts</h3>
+    <p>Open your Google Sheet → File → Download → CSV. Then drop that file here to update all call data and member tags.</p>
+    <div class="upload-drop" onclick="document.getElementById('calls-file').click()">
+      <input type="file" id="calls-file" accept=".csv" onchange="doUpload('calls',this)">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V8m0-0l-3 3m3-3l3 3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <p>Click to choose your CSV file</p>
+    </div>
+    <div class="upload-status" id="calls-status"></div>
+    <button class="upload-close" onclick="closeUpload('calls')">Close</button>
+  </div>
+</div>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <div class="slabel">Overview</div>
+  <button class="slink active" onclick="showPage('dashboard',null);setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="8" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="8" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+    Dashboard
+  </button>
+  <button class="slink" onclick="showPage('members',null);setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M1 13c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    All Members
+    <span class="scnt" id="sb-total">434</span>
+  </button>
+  <div class="slabel">Journeys</div>
+  <button class="slink" onclick="filterAndGo('first');setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M7 4.5v3l1.5 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    First Orders
+    <span class="scnt" id="sb-first"></span>
+  </button>
+  <button class="slink" onclick="filterAndGo('order3');setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M7 1.5l1.5 3.5 3.5.4-2.5 2.5 1 3.5L7 9.5l-3.5 2 1-3.5L2 5.4l3.5-.4z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    3rd Order Milestone
+    <span class="scnt earth" id="sb-3rd"></span>
+  </button>
+  <button class="slink" onclick="filterAndGo('order5');setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M7 1.5l1.5 3.5 3.5.4-2.5 2.5 1 3.5L7 9.5l-3.5 2 1-3.5L2 5.4l3.5-.4z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    5th Order Milestone
+    <span class="scnt purple" id="sb-5th"></span>
+  </button>
+  <button class="slink" onclick="filterAndGo('notreordered');setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M7 4.5v3M7 9.5v.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    Not Reordered
+    <span class="scnt red" id="sb-lapsed"></span>
+  </button>
+  <div class="slabel">Reports</div>
+  <button class="slink" onclick="showPage('reports',null);setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><rect x="2" y="1" width="10" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 5h5M4.5 7.5h4M4.5 10h2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    Daily Report
+  </button>
+  <div class="slabel">Analytics</div>
+  <button class="slink" onclick="showPage('dashboard',null);setSideActive(this);setTimeout(()=>{const el=document.querySelector('.charts-row');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.style.outline='2px solid var(--sage)';setTimeout(()=>el.style.outline='',1400);}},120)">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M2 11L5 7l3 2 4-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Revenue Trends
+  </button>
+  <button class="slink" onclick="showPage('heatmap',null);setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M7 7l4-2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M7 7v-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    Pincode Heatmap
+  </button>
+  <div class="slabel">Health</div>
+  <button class="slink" onclick="showPage('progress',null);setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="9" width="3" height="4" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="5.5" y="6" width="3" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="10" y="3" width="3" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+    Progress Bar
+  </button>
+  <div class="slabel">Impact</div>
+  <button class="slink" onclick="showPage('calls',null);setSideActive(this)">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M2 2.5A1.5 1.5 0 013.5 1h.5a1 1 0 011 1v2a1 1 0 01-1 1H3a1 1 0 00-1 1v.5A6.5 6.5 0 008.5 13h.5a1 1 0 001-1v-.5a1 1 0 00-1-1H8a1 1 0 01-1-1V9a1 1 0 011-1h2a1 1 0 011 1v.5A1.5 1.5 0 0112.5 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Calls Impact
+  </button>
+  <div class="sfooter">
+    <p>Bringing people closer to the farmer — one grain at a time.</p>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ═══ DASHBOARD VIEW ═══ -->
+<div id="view-dashboard" class="view active" style="margin-top:16px">
+
+<!-- FUN FACT STRIP — dashboard only -->
+<div class="fun-strip" id="fun-strip" style="margin-bottom:16px;border-radius:8px">
+  <span class="fun-label">Fun Fact</span>
+  <span class="fun-text" id="fun-text"></span>
+  <button class="fun-next" onclick="nextFunFact()">next →</button>
+</div>
+  <div class="pg-head">
+    <div class="pg-title" id="dash-greeting">Good morning — here's Prakriti today.</div>
+    <div class="pg-sub" id="dash-sub">Jan 28 – May 5, 2026 · Bangalore · 434 members · ₹5,71,978 net revenue · Avg order ₹981</div>
+  </div>
+
+  <!-- METRIC CARDS -->
+  <div class="metrics" id="dash-metrics"></div>
+
+  <!-- MEMBERS BY MONTH STRIP -->
+  <div id="month-strip" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap"></div>
+
+  <!-- REVENUE + REPEAT CHARTS -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">
+        Revenue over time
+        <div class="chart-toggle">
+          <button class="ctbtn active" onclick="setRevChart('monthly',this)">Monthly</button>
+          <button class="ctbtn" onclick="setRevChart('weekly',this)">Weekly</button>
+        </div>
+      </div>
+      <canvas id="rev-chart" height="160"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Member journey stages</div>
+      <canvas id="stage-chart" height="160"></canvas>
+    </div>
+  </div>
+
+  <!-- PRODUCT + PINCODE + ORDER FREQ -->
+  <div class="charts-row2">
+    <div class="chart-card">
+      <div class="chart-title">Top products by orders</div>
+      <canvas id="product-chart" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 15 pincodes</div>
+      <div id="zip-table-wrap"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Order frequency</div>
+      <canvas id="freq-chart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="insight-strip">
+    <div class="insight-header">
+      <span class="insight-title">Insights & flags</span>
+    </div>
+    <div class="insights-scroll" id="insights-wrap"></div>
+  </div>
+</div>
+
+<!-- ═══ MEMBERS VIEW ═══ -->
+<div id="view-members" class="view" style="margin-top:16px">
+  <div class="pg-head">
+    <div class="pg-title">Members</div>
+    <div class="pg-sub">All Prakriti Project members in Bangalore · Jan 2026 – May 2026</div>
+  </div>
+
+  <div class="member-toolbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 13 13" fill="none"><circle cx="5.5" cy="5.5" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M9.5 9.5L12 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <input type="text" id="m-search" placeholder="Search by name, email, phone, pincode…" oninput="renderMembers()"/>
+    </div>
+    <div class="filters" id="m-filters">
+      <button class="fbtn active" onclick="setMFilter('all',this)">All</button>
+      <button class="fbtn" onclick="setMFilter('first',this)">1st Order</button>
+      <button class="fbtn earth" onclick="setMFilter('order3',this)">3rd Milestone</button>
+      <button class="fbtn purple" onclick="setMFilter('order5',this)">5th Milestone</button>
+      <button class="fbtn red" onclick="setMFilter('notreordered',this)">Not Reordered</button>
+    </div>
+    <div class="filters" id="sort-btns" style="margin-left:0">
+      <span style="font-size:11.5px;color:var(--muted)">Sort:</span>
+      <button class="fbtn active" id="sort-inactive" onclick="setSort('inactive',this)">Most inactive</button>
+      <button class="fbtn" id="sort-recent" onclick="setSort('recent',this)">Most recent</button>
+      <button class="fbtn" id="sort-spend" onclick="setSort('spend',this)">Top spend</button>
+      <button class="fbtn" id="sort-orders" onclick="setSort('orders',this)">Most orders</button>
+    </div>
+    <div class="day-filter">
+      <span>Not ordered in</span>
+      <select id="day-thresh" onchange="renderMembers()">
+        <option value="0" selected>any days</option>
+        <option value="15">15+ days</option>
+        <option value="30">30+ days</option>
+        <option value="38">38+ days</option>
+        <option value="45">45+ days</option>
+        <option value="60">60+ days</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="member-grid">
+    <div>
+      <div class="member-panel">
+        <div class="mp-head">
+          <span class="mp-title">Members</span>
+          <span class="mp-count" id="m-count"></span>
+        </div>
+        <div class="member-list" id="member-list"></div>
+      </div>
+    </div>
+    <div class="detail-panel" id="detail-panel">
+      <div class="pc">
+        <div class="pc-title">Member Journey</div>
+        <div class="empty" style="padding:30px 0">Select a member to see their full journey</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REPORTS VIEW ═══ -->
+<div id="view-reports" class="view" style="margin-top:16px">
+  <div class="pg-head">
+    <div class="pg-title">Daily Report</div>
+    <div class="pg-sub">Full breakdown — actions, insights, new members, product movement</div>
+  </div>
+  <div class="report-toolbar">
+    <input type="date" class="date-pick" id="report-date" onchange="renderReport()"/>
+    <button class="fbtn active" onclick="// Default to today if within data range, else last data date
+(function(){
+  const today = new Date().toISOString().slice(0,10);
+  const lastData = DATA.today;
+  document.getElementById('report-date').value = today <= lastData ? today : lastData;
+})();renderReport()">Today</button>
+  </div>
+  <div id="report-content"></div>
+</div>
+
+
+<!-- ═══ PROGRESS BAR VIEW ═══ -->
+<div id="view-progress" class="view" style="margin-top:16px">
+  <div class="pg-head">
+    <div class="pg-title">Progress Bar</div>
+    <div class="pg-sub">Long-range health of Prakriti · updated as new orders come in · targets are suggested and adjustable</div>
+  </div>
+  <div id="progress-content"></div>
+</div>
+
+<!-- ═══ CALLS IMPACT VIEW ═══ -->
+<div id="view-calls" class="view" style="margin-top:16px">
+  <div id="calls-content"></div>
+</div>
+
+<!-- ═══ PINCODE HEATMAP VIEW ═══ -->
+<div id="view-heatmap" class="view" style="margin-top:16px">
+  <div class="pg-head">
+    <div class="pg-title">Pincode Heatmap — Bangalore</div>
+    <div class="pg-sub">Where your members are · delivery area concentration · dark store planning</div>
+  </div>
+  <div id="heatmap-content"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+let DATA = null;
+const SERVER = window.location.origin;
+
+async function loadData() {
+  try {
+    const res = await fetch(SERVER + '/api/data');
+    if (!res.ok) throw new Error('Server returned ' + res.status);
+    DATA = await res.json();
+    const el = document.getElementById('freshness-text');
+    if (el) {
+      if (DATA.last_upload) {
+        const d = new Date(DATA.last_upload);
+        el.textContent = 'Orders: ' + d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+      } else {
+        el.textContent = 'No data yet — click "Update Orders" to begin';
+      }
+    }
+    initDashboard();
+  } catch(e) {
+    const el = document.getElementById('freshness-text');
+    if (el) el.textContent = 'Could not load data — please refresh';
+    console.error('loadData error:', e);
+  }
+}
+
+function openUpload(type)  { document.getElementById('upload-modal-'+type).classList.add('open'); }
+function closeUpload(type) { document.getElementById('upload-modal-'+type).classList.remove('open'); }
+
+async function doUpload(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById(type+'-status');
+  statusEl.className = 'upload-status loading';
+  statusEl.textContent = 'Uploading and processing... please wait';
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    const res  = await fetch(SERVER + '/api/upload-' + type, { method:'POST', body:form });
+    const data = await res.json();
+    if (data.ok) {
+      statusEl.className = 'upload-status ok';
+      statusEl.textContent = type === 'orders'
+        ? '✓ ' + data.inserted + ' Bangalore Prakriti orders imported. Refreshing...'
+        : '✓ ' + data.count + ' call records imported. Refreshing...';
+      setTimeout(() => { closeUpload(type); loadData(); }, 1800);
+    } else {
+      statusEl.className = 'upload-status err';
+      statusEl.textContent = 'Error: ' + (data.error || 'Unknown error');
+    }
+  } catch(e) {
+    statusEl.className = 'upload-status err';
+    statusEl.textContent = 'Upload failed — please try again';
+  }
+}
+
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+const fmtINR = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const initials = n => n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
+// avatarCls unused - avCls() used instead
+const avCls = m => {
+  const t = m.stats.tag;
+  if(t==='Champion'||t==='Loyal') return 'sage';
+  if(t==='Growing') return 'earth';
+  if(t==='At Risk') return 'red';
+  return 'sage';
+};
+const tagCls = t => t==='Champion'?'champion':t==='Loyal'?'loyal':t==='Growing'?'growing':t==='At Risk'?'risk':'new';
+const daysCls = d => d>=38?'danger':d>=20?'warn':'';
+const TODAY = new Date(DATA.today);
+
+// ═══════════════════════════════════════
+// FUN FACTS
+// ═══════════════════════════════════════
+const funFacts = [
+  "Sugarcane Jaggery Powder is Prakriti's most loved product — ordered in 232 out of 583 Bangalore orders. Sweet loyalty!",
+  "The busiest day ever was 3rd March 2026 — 20 orders placed in a single day. Something sparked that week!",
+  "Francesca has placed 9 orders — the most of any member. The store manager is also the most loyal customer!",
+  "Repeat members reorder on average every 25 days. Prakriti is becoming a rhythm, not just a purchase.",
+  "Prakriti has reached 93 unique Bangalore pincodes — that's 93 neighbourhoods finding their way back to the farmer.",
+  "March 2026 was Prakriti's biggest month — ₹2,40,423 in a single month. Growth is real.",
+  "Ragi Atta is the second most ordered product. Ancient grains, modern love.",
+  "24.4% of members have ordered more than once — every repeat order is a kirana-store moment earned.",
+];
+let funIdx = Math.floor(Math.random()*funFacts.length);
+function nextFunFact() {
+  let next;
+  do { next=Math.floor(Math.random()*funFacts.length); } while(next===funIdx && funFacts.length>1);
+  funIdx=next;
+  document.getElementById('fun-text').textContent=funFacts[funIdx];
+}
+document.getElementById('fun-text').textContent = funFacts[funIdx];
+// Auto-rotate every 8 seconds
+setInterval(nextFunFact, 8000);
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  // Sync sidebar active state
+  document.querySelectorAll('.slink').forEach(s=>s.classList.remove('active'));
+  const sideMap={dashboard:0,members:1,reports:6};
+  const slinks=document.querySelectorAll('.slink');
+  if(sideMap[id]!==undefined && slinks[sideMap[id]]) slinks[sideMap[id]].classList.add('active');
+  if(id==='members') renderMembers();
+  if(id==='reports') { 
+    if(!document.getElementById('report-date').value) document.getElementById('report-date').value=DATA.today;
+    renderReport(); 
+  }
+  if(id==='heatmap') buildHeatmap();
+  if(id==='progress') buildProgress();
+  if(id==='calls') buildCallsPage();
+}
+function setSideActive(el) {
+  document.querySelectorAll('.slink').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+}
+function filterAndGo(f) {
+  showPage('members',null);
+  if(f==='repeat'){activeFilter='all';}else{activeFilter=f;}
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  const map={first:'1st Order',order3:'3rd Milestone',order5:'5th Milestone',notreordered:'Not Reordered'};
+  document.querySelectorAll('.fbtn').forEach(b=>{if(b.textContent.trim()===map[f])b.classList.add('active')});
+  renderMembers();
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD METRICS
+// ═══════════════════════════════════════
+function buildMetrics() {
+  const firstOrders = DATA.members.filter(m=>m.stats.order_count===1).length;
+  const m3 = DATA.members.filter(m=>m.stats.order_count===3).length;
+  const m5 = DATA.members.filter(m=>m.stats.order_count>=5).length;
+  const notReordered = DATA.members.filter(m=>m.stats.days_since_last>=30).length;
+  
+  // Update sidebar counts
+  document.getElementById('sb-total').textContent=DATA.total_members;
+  document.getElementById('sb-first').textContent=firstOrders;
+  document.getElementById('sb-3rd').textContent=m3;
+  document.getElementById('sb-5th').textContent=m5;
+  document.getElementById('sb-lapsed').textContent=notReordered;
+
+  const cards = [
+    {label:'Total Members',val:DATA.total_members,sub:'Bangalore only, Jan–May 2026',cls:'sage',accent:'',icon:`<svg viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`,icls:'sage'},
+    {label:'Total Revenue',val:'₹'+Math.round(DATA.total_revenue/1000)+'K',sub:'Net of refunds · Jan–May 2026',cls:'earth',accent:'earth-a',icon:`<svg viewBox="0 0 15 15" fill="none"><path d="M3 12V6l4.5-4 4.5 4v6H9V9H6v3H3z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,icls:'earth'},
+    {label:'Repeat Rate',val:Math.round(DATA.repeat_members/DATA.total_members*100)+'%',sub:DATA.repeat_members+' members with 2+ orders',cls:'purple',accent:'purple-a',icon:`<svg viewBox="0 0 15 15" fill="none"><path d="M2 7.5C2 4.462 4.462 2 7.5 2S13 4.462 13 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M13 7.5C13 10.538 10.538 13 7.5 13S2 10.538 2 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M11 5.5l2-2 2 2M2 9.5l-2 2 2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,icls:'purple'},
+    {label:'Not Reordered (30d+)',val:notReordered,sub:'Members inactive 30+ days',cls:'red',accent:'red-a',icon:`<svg viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 4.5v3.5M7.5 10.5v.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,icls:'red'},
+  ];
+  document.getElementById('dash-metrics').innerHTML = cards.map((c,i)=>`
+    <div class="mc ${c.accent}" onclick="handleMetricClick(${i})">
+      <div class="mc-icon ${c.icls}">${c.icon}</div>
+      <div class="mc-label">${c.label}</div>
+      <div class="mc-val ${c.cls}">${c.val}</div>
+      <div class="mc-action">${c.sub}</div>
+    </div>
+  `).join('');
+}
+function handleMetricClick(i) {
+  const maps=['all','first','repeat','notreordered'];
+  filterAndGo(maps[i]);
+}
+
+// ═══════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════
+let revChart, stageChart, productChart, freqChart;
+const SAGE='#4a7c6f', EARTH='#c97d3a', PURPLE='#5e4b9e', RED='#a03a1e', BLUE='#1a6fa8';
+const SAGE_L='#e8f0ee', EARTH_L='#f5e9d8';
+
+const monthlyData = DATA.monthly_revenue;
+const months = Object.keys(monthlyData).sort();
+const monthLabels = months.map(m=>{const [y,mo]=m.split('-');return ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(mo)]+' '+y.slice(2)});
+const monthRevs = months.map(m=>Math.round(monthlyData[m].revenue));
+const monthOrders = months.map(m=>monthlyData[m].orders);
+
+// Weekly revenue
+const weeklyRev = {};
+DATA.members.forEach(m=>{
+  m.orders.forEach(o=>{
+    const d=new Date(o.date); 
+    const wy=d.getFullYear()+'-W'+String(Math.ceil((d-new Date(d.getFullYear(),0,1))/604800000)+1).padStart(2,'0');
+    weeklyRev[wy]=(weeklyRev[wy]||0)+o.net;
+  });
+});
+const weeks=Object.keys(weeklyRev).sort();
+const weekRevs=weeks.map(w=>Math.round(weeklyRev[w]));
+
+function buildRevChart(mode='monthly') {
+  const ctx=document.getElementById('rev-chart').getContext('2d');
+  if(revChart) revChart.destroy();
+  const labels=mode==='monthly'?monthLabels:weeks.map(w=>w.replace('2026-',''));
+  const vals=mode==='monthly'?monthRevs:weekRevs;
+  revChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:SAGE_L,borderColor:SAGE,borderWidth:1.5,borderRadius:4,hoverBackgroundColor:SAGE}]},options:{responsive:true,animation:{duration:900,easing:'easeOutQuart',delay:(ctx)=>ctx.dataIndex*60},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'₹'+Math.round(ctx.raw).toLocaleString('en-IN')}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#7a7a74'}},y:{grid:{color:'rgba(74,124,111,.07)'},ticks:{callback:v=>'₹'+Math.round(v/1000)+'K',font:{size:10},color:'#7a7a74'},border:{display:false}}}}});
+}
+function setRevChart(mode,btn) {
+  document.querySelectorAll('.ctbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildRevChart(mode);
+}
+
+function buildStageChart() {
+  const ctx=document.getElementById('stage-chart').getContext('2d');
+  const tags=DATA.tag_counts;
+  const order=['Champion','Loyal','Growing','New','At Risk'];
+  const colors=[PURPLE,SAGE,BLUE,'#7a7a74',RED];
+  stageChart=new Chart(ctx,{type:'doughnut',data:{labels:order,datasets:[{data:order.map(t=>tags[t]||0),backgroundColor:colors.map(c=>c+'33'),borderColor:colors,borderWidth:2}]},options:{responsive:true,animation:{animateRotate:true,animateScale:true,duration:1100,easing:'easeOutBack'},plugins:{legend:{position:'bottom',labels:{font:{size:10},color:'#4a4a46',padding:10,boxWidth:10}}},cutout:'60%'}});
+}
+
+function buildProductChart() {
+  const ps=DATA.product_summary;
+  const sorted=Object.entries(ps).sort((a,b)=>b[1].orders-a[1].orders).slice(0,10);
+  const shorten=n=>{
+    n=n.replace(/ - \d+[kgKG]+/gi,'').replace(/ \(\d+.*?\)/,'');
+    return n.length>28?n.slice(0,26)+'…':n;
+  };
+  const ctx=document.getElementById('product-chart').getContext('2d');
+  productChart=new Chart(ctx,{type:'bar',data:{labels:sorted.map(x=>shorten(x[0])),datasets:[{data:sorted.map(x=>x[1].orders),backgroundColor:SAGE_L,borderColor:SAGE,borderWidth:1.5,borderRadius:3,hoverBackgroundColor:SAGE}]},options:{indexAxis:'y',responsive:true,animation:{duration:1000,easing:'easeOutQuart',delay:(ctx)=>ctx.dataIndex*50},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+' orders'}}},scales:{x:{grid:{color:'rgba(74,124,111,.07)'},ticks:{font:{size:9},color:'#7a7a74'},border:{display:false}},y:{grid:{display:false},ticks:{font:{size:9},color:'#4a4a46'}}}}});
+}
+
+function buildFreqChart() {
+  const dist={};
+  DATA.members.forEach(m=>{const n=m.stats.order_count;dist[n]=(dist[n]||0)+1;});
+  const keys=Object.keys(dist).sort((a,b)=>+a-+b);
+  const ctx=document.getElementById('freq-chart').getContext('2d');
+  freqChart=new Chart(ctx,{type:'bar',data:{labels:keys.map(k=>k+' order'+(k>'1'?'s':'')),datasets:[{data:keys.map(k=>dist[k]),backgroundColor:keys.map(k=>+k===1?EARTH_L:SAGE_L),borderColor:keys.map(k=>+k===1?EARTH:SAGE),borderWidth:1.5,borderRadius:3}]},options:{responsive:true,animation:{duration:900,easing:'easeOutBounce',delay:(ctx)=>ctx.dataIndex*80},plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#7a7a74'}},y:{grid:{color:'rgba(74,124,111,.07)'},ticks:{font:{size:10},color:'#7a7a74',precision:0},border:{display:false}}}}});
+}
+
+function buildZipTable() {
+  const zips=Object.entries(DATA.zip_counts).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  const max=zips[0][1];
+  document.getElementById('zip-table-wrap').innerHTML=`
+    <table class="zip-table">
+      <tr><th>Pincode</th><th>Members</th><th style="width:40%">Distribution</th></tr>
+      ${zips.map(([z,c])=>`<tr>
+        <td style="font-weight:500">${z}</td>
+        <td style="color:var(--sage)">${c}</td>
+        <td><span class="zip-bar" style="width:${Math.round(c/max*100)}%"></span></td>
+      </tr>`).join('')}
+    </table>`;
+}
+
+function buildInsights() {
+  const insights=[];
+
+  // 1. Unusual high-quantity orders
+  DATA.unusual_orders.slice(0,4).forEach(u=>{
+    insights.push({type:'unusual',tag:'Bulk Order',
+      text:`<strong>${u.member_name}</strong> ordered <strong>${u.qty}× ${u.product.split(' - ')[0]}</strong>. Possible gifting or stocking up — worth a quick hello.`,
+      meta:u.date});
+  });
+
+  // 2. Champion members
+  DATA.members.filter(m=>m.stats.tag==='Champion').forEach(m=>{
+    insights.push({type:'milestone',tag:'Champion ✦',
+      text:`<strong>${m.name}</strong> has placed <strong>${m.stats.order_count} orders</strong> worth ₹${Math.round(m.stats.total_spend).toLocaleString('en-IN')}. Prakriti's most loyal voice.`,
+      meta:'Member since '+m.stats.first_order_date});
+  });
+
+  // 3. High-value members who never came back (single large order, never reordered)
+  DATA.members.filter(m=>m.stats.order_count===1 && m.stats.total_spend>=1500).slice(0,3).forEach(m=>{
+    insights.push({type:'alert',tag:'High Value, No Return',
+      text:`<strong>${m.name}</strong> spent <strong>₹${Math.round(m.stats.total_spend).toLocaleString('en-IN')}</strong> on their first order but never returned. ${m.stats.days_since_last} days of silence.`,
+      meta:'One order on '+m.stats.first_order_date+' · '+m.zip});
+  });
+
+  // 4. Very fast reorder — ordered again within 7 days
+  DATA.members.filter(m=>m.orders.length>=2).forEach(m=>{
+    const d1=new Date(m.orders[0].date), d2=new Date(m.orders[1].date);
+    const gap=Math.floor((d2-d1)/86400000);
+    if(gap<=7){
+      insights.push({type:'milestone',tag:'Lightning Reorder ⚡',
+        text:`<strong>${m.name}</strong> reordered just <strong>${gap} day${gap!==1?'s':''}</strong> after their first order. They loved it instantly.`,
+        meta:'Orders: '+m.orders[0].date+' → '+m.orders[1].date});
+    }
+  });
+
+  // 5. Product loyalty — same product ordered every single time
+  DATA.members.filter(m=>m.orders.length>=3).forEach(m=>{
+    const ppItems = m.orders.map(o=>{
+      const pp=o.items.filter(it=>it.is_pp);
+      return pp.length===1?pp[0].name.split(' - ')[0]:null;
+    });
+    if(ppItems.every(x=>x!==null && x===ppItems[0])){
+      insights.push({type:'milestone',tag:'Product Loyal',
+        text:`<strong>${m.name}</strong> has ordered <strong>${ppItems[0]}</strong> in every single one of their ${m.orders.length} orders. Deep trust in one product.`,
+        meta:'Consider introducing them to complementary items'});
+    }
+  });
+
+  // 6. Lapsed high-value members — spent well but gone quiet 38+ days
+  DATA.members.filter(m=>m.stats.tag==='At Risk' && m.stats.total_spend>=2000).slice(0,3).forEach(m=>{
+    insights.push({type:'alert',tag:'At Risk — High Value',
+      text:`<strong>${m.name}</strong> spent ₹${Math.round(m.stats.total_spend).toLocaleString('en-IN')} across ${m.stats.order_count} orders. Silent for <strong>${m.stats.days_since_last} days</strong>. A personal call would go far.`,
+      meta:'Last order: '+m.stats.last_order_date+' · '+m.zip});
+  });
+
+  // 7. Long gap then returned on their own (inactive 40+ days, then came back without follow-up)
+  DATA.members.filter(m=>m.orders.length>=2).forEach(m=>{
+    for(let i=1;i<m.orders.length;i++){
+      const prev=new Date(m.orders[i-1].date), curr=new Date(m.orders[i].date);
+      const gap=Math.floor((curr-prev)/86400000);
+      if(gap>=40){
+        insights.push({type:'milestone',tag:'Organic Return 🌱',
+          text:`<strong>${m.name}</strong> went quiet for <strong>${gap} days</strong> then came back on their own. That is organic loyalty — no nudge needed.`,
+          meta:'Gap between order ${i} and order ${i+1}: '+m.orders[i-1].date+' → '+m.orders[i].date});
+        break;
+      }
+    }
+  });
+
+  // 8. Founding members — ordered on launch day (Jan 28, 2026) and still active
+  DATA.members.filter(m=>m.stats.first_order_date==='2026-01-28' && m.stats.order_count>=2).forEach(m=>{
+    insights.push({type:'milestone',tag:'Founding Member 🌾',
+      text:`<strong>${m.name}</strong> was with Prakriti on Day 1 — January 28th — and has ordered <strong>${m.stats.order_count} times</strong> since. A founding believer.`,
+      meta:'₹'+Math.round(m.stats.total_spend).toLocaleString('en-IN')+' total · since launch day'});
+  });
+
+  // 9. Top pincode — area with most members
+  const topZip=Object.entries(DATA.zip_counts).sort((a,b)=>b[1]-a[1])[0];
+  insights.push({type:'milestone',tag:'Top Area',
+    text:`Pincode <strong>${topZip[0]}</strong> has the most Prakriti members — <strong>${topZip[1]} members</strong> in that single area. A potential stronghold for a dark store or community event.`,
+    meta:'Based on delivery addresses'});
+
+  // 10. Best single-day revenue
+  const dayRevs=Object.entries(DATA.daily_orders).map(([d,orders])=>({
+    date:d, rev:orders.reduce((s,o)=>s+o.net,0), count:orders.length
+  })).sort((a,b)=>b.rev-a.rev);
+  if(dayRevs.length){
+    const best=dayRevs[0];
+    insights.push({type:'milestone',tag:'Best Day Ever',
+      text:`The single best revenue day was <strong>${best.date}</strong> — ₹${Math.round(best.rev).toLocaleString('en-IN')} from <strong>${best.count} orders</strong>. What happened that day?`,
+      meta:'Something worked — worth understanding why'});
+  }
+
+  const wrap=document.getElementById('insights-wrap');
+  if(!insights.length){wrap.innerHTML='<div style="color:var(--muted);font-size:13px;padding:10px 0">No insights available.</div>';return;}
+  wrap.innerHTML=insights.map(ins=>`
+    <div class="insight-card">
+      <span class="ic-tag ${ins.type}">${ins.tag}</span>
+      <div class="ic-text">${ins.text}</div>
+      <div class="ic-meta">${ins.meta}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// MEMBERS
+// ═══════════════════════════════════════
+let activeFilter='all', selectedEmail=null, currentSort='inactive';
+function setSort(s, btn) {
+  currentSort = s;
+  document.querySelectorAll('#sort-btns .fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMembers();
+}
+
+function setMFilter(f,btn) {
+  activeFilter=f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMembers();
+}
+
+let currentPage = 1;
+const PAGE_SIZE = 50;
+let filteredMembers = [];
+
+function renderMembers(resetPage=true) {
+  const q=(document.getElementById('m-search')||{}).value?.toLowerCase()||'';
+  const thresh=+(document.getElementById('day-thresh')||{}).value||0;
+  filteredMembers=DATA.members.filter(m=>{
+    if(activeFilter==='first'&&m.stats.order_count!==1) return false;
+    if(activeFilter==='order3'&&m.stats.order_count!==3) return false;
+    if(activeFilter==='order5'&&m.stats.order_count<5) return false;
+    if(activeFilter==='notreordered'&&m.stats.days_since_last<(thresh||30)) return false;
+    if(thresh>0&&m.stats.days_since_last<thresh) return false;
+    if(q&&!(m.name.toLowerCase().includes(q)||m.email.includes(q)||m.phone.includes(q)||m.zip.includes(q))) return false;
+    return true;
+  });
+  const sorts = {
+    inactive: (a,b)=>b.stats.days_since_last-a.stats.days_since_last,
+    recent:   (a,b)=>new Date(b.stats.last_order_date)-new Date(a.stats.last_order_date),
+    spend:    (a,b)=>b.stats.total_spend-a.stats.total_spend,
+    orders:   (a,b)=>b.stats.order_count-a.stats.order_count,
+  };
+  filteredMembers.sort(sorts[currentSort]||sorts.inactive);
+  if(resetPage) currentPage=1;
+  renderMemberPage();
+}
+
+function renderMemberPage() {
+  const ms=filteredMembers;
+  const total=ms.length;
+  const totalPages=Math.ceil(total/PAGE_SIZE)||1;
+  currentPage=Math.min(currentPage,totalPages);
+  const start=(currentPage-1)*PAGE_SIZE;
+  const page=ms.slice(start,start+PAGE_SIZE);
+
+  document.getElementById('m-count').textContent=total+' member'+(total!==1?'s':'')+
+    (totalPages>1?' · page '+currentPage+' of '+totalPages:'');
+
+  const list=document.getElementById('member-list');
+  if(!ms.length){list.innerHTML='<div class="empty">No members match this filter.</div>';return;}
+
+  const oCount=n=>n===1?'order1':n===3?'order3':n>=5?'order5':'order2';
+  list.innerHTML=page.map(m=>`
+    <div class="mrow${selectedEmail===m.email?' sel':''}" onclick="selectMember('${m.email.replace(/'/g,"\'")}')">
+      <div class="av ${avCls(m)}">${initials(m.name)}</div>
+      <div class="mi">
+        <div class="mi-name">${m.name||'—'}</div>
+        <div class="mi-meta">
+          <span class="tag ${oCount(m.stats.order_count)}">${m.stats.order_count} order${m.stats.order_count!==1?'s':''}</span>
+          <span class="tag ${tagCls(m.stats.tag)}">${m.stats.tag}</span>
+          <span class="tag days ${daysCls(m.stats.days_since_last)}">${m.stats.days_since_last}d ago</span>
+          <span class="tag" style="background:var(--cream-d);color:var(--char-m)">${m.zip}</span>
+          ${m.call?`<span class="tag ${m.call.reordered_after?'called-converted':'called'}">${m.call.reordered_after?'✓ Reordered after call':'Called'}</span>`:''}
+        </div>
+      </div>
+      <div class="mr">
+        <div class="mr-amt">${fmtINR(m.stats.total_spend)}</div>
+        <div class="mr-date">${m.stats.last_order_date}</div>
+      </div>
+    </div>
+  `).join('');
+
+  if(totalPages>1){
+    const ctrl=document.createElement('div');
+    ctrl.className='member-page-ctrl';
+    const maxBtn=7;
+    let pages=[];
+    if(totalPages<=maxBtn){pages=Array.from({length:totalPages},(_,i)=>i+1);}
+    else{
+      pages=[1];
+      const s=Math.max(2,currentPage-2), e=Math.min(totalPages-1,currentPage+2);
+      if(s>2) pages.push('…');
+      for(let i=s;i<=e;i++) pages.push(i);
+      if(e<totalPages-1) pages.push('…');
+      pages.push(totalPages);
+    }
+    ctrl.innerHTML=`
+      <button class="page-btn" onclick="changeMPage(-1)" ${currentPage===1?'disabled':''}>← Prev</button>
+      ${pages.map(p=>p==='…'?`<span style="color:var(--muted-l);padding:0 4px">…</span>`:`<button class="page-btn ${p===currentPage?'active':''}" onclick="goMPage(${p})">${p}</button>`).join('')}
+      <button class="page-btn" onclick="changeMPage(1)" ${currentPage===totalPages?'disabled':''}>Next →</button>
+      <span style="margin-left:auto;font-size:11px">${start+1}–${Math.min(start+PAGE_SIZE,total)} of ${total}</span>
+    `;
+    list.appendChild(ctrl);
+  }
+}
+
+function changeMPage(dir){currentPage=Math.max(1,Math.min(Math.ceil(filteredMembers.length/PAGE_SIZE),currentPage+dir));renderMemberPage();}
+function goMPage(p){currentPage=p;renderMemberPage();}
+
+function selectMember(email) {
+  selectedEmail=email;
+  const m=DATA.members.find(x=>x.email===email);
+  if(!m) return;
+  renderMembers();
+  
+  const n=m.stats.order_count;
+  const milestones=[1,2,3,4,5];
+  
+  // Build horizontal journey track
+  let trackHTML='<div class="journey-track"><div class="jtrack-row">';
+  milestones.forEach((step,i)=>{
+    const ord=m.orders[step-1];
+    const done=n>=step;
+    const current=n===step-1;
+    if(i>0) trackHTML+=`<div class="jline ${done?'done':''}"></div>`;
+    trackHTML+=`
+      <div class="jnode" onclick="toggleOrder(${step-1},'${email.replace(/'/g,"\'")}')">
+        <div class="jdot ${done?'done':step===n+1?'current':'upcoming'}">${done?'✓':step}</div>
+        <div class="jnode-label">Order ${step}${step===3?' ★':step===5?' ✦':''}</div>
+        ${ord?`<div class="jnode-date">${ord.date}</div><div class="jnode-amt">${fmtINR(ord.net)}</div>`:''}
+      </div>`;
+  });
+  trackHTML+='</div>';
+  milestones.forEach((step,i)=>{
+    const ord=m.orders[step-1];
+    if(ord){
+      trackHTML+=`<div id="ord-expand-${step-1}" class="order-expand">
+        ${ord.items.map(it=>`<div class="oe-item">
+          <span class="oe-name">${it.name}${it.is_pp?'<span class="oe-pp">Prakriti</span>':''}</span>
+          <span class="oe-qty">×${it.qty}</span>
+          <span class="oe-price">${fmtINR(it.qty*it.price)}</span>
+        </div>`).join('')}
+      </div>`;
+    }
+  });
+  trackHTML+='</div>';
+
+  // WhatsApp template selection
+  const days=m.stats.days_since_last;
+  const waTmpl=()=>{
+    if(n===1&&days<=3) return `Hi ${m.name.split(' ')[0]}! This is the Prakriti Project team. We hope your first order arrived well 🌾 We'd love to know how you're finding the products. Any feedback from your end?`;
+    if(n===1&&days>15) return `Hi ${m.name.split(' ')[0]}! Checking in from Prakriti Project 🌾 It's been a little while since your first order. Would love to know how you liked it — and if you need anything, we're always here!`;
+    if(n===2&&days>20) return `Hi ${m.name.split(' ')[0]}! Prakriti Project here 🌾 You've ordered twice with us — thank you! We noticed it's been ${days} days. Are you running low? We'd love to keep your pantry stocked with good grain!`;
+    if(n===3) return `Hi ${m.name.split(' ')[0]}! A small gift is on its way to you from Prakriti 🌿 Thank you for your third order — here's a rose face wash sample with love!`;
+    if(n>=5) return `Hi ${m.name.split(' ')[0]}! You are now a true Prakriti champion 🌾✦ A 1kg grain packet is being packed just for you — thank you for being such a beautiful part of this journey!`;
+    return `Hi ${m.name.split(' ')[0]}! This is the Prakriti Project team. Thank you for being part of our journey 🌾 Is there anything we can help you with?`;
+  };
+  const waMsg=waTmpl();
+  const waLink=`https://wa.me/${(m.phone||'').replace(/[^0-9]/g,'')}?text=${encodeURIComponent(waMsg)}`;
+
+  document.getElementById('detail-panel').innerHTML=`
+    <div class="pc">
+      <div class="pc-title">Member Profile</div>
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid var(--bdr)">
+        <div class="av ${avCls(m)}" style="width:44px;height:44px;font-size:14px">${initials(m.name)}</div>
+        <div>
+          <div style="font-size:15px;font-weight:500;color:var(--char)">${m.name||'—'}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${m.phone}</div>
+        </div>
+      </div>
+      <div class="ptags">
+        <span class="tag ${tagCls(m.stats.tag)}">${m.stats.tag}</span>
+        <span class="tag" style="background:var(--sage-l);color:var(--sage)">${n} order${n!==1?'s':''}</span>
+        <span class="tag days ${daysCls(days)}">${days}d since last order</span>
+        <span class="tag" style="background:var(--cream-d);color:var(--char-m)">${m.zip}</span>
+      </div>
+      <div class="info-row"><span class="ir-label">Email</span><span class="ir-val sage" style="font-size:11px">${m.email}</span></div>
+      <div class="info-row"><span class="ir-label">Total Spend</span><span class="ir-val">${fmtINR(m.stats.total_spend)}</span></div>
+      <div class="info-row"><span class="ir-label">Avg Order</span><span class="ir-val">${fmtINR(m.stats.total_spend/n)}</span></div>
+      <div class="info-row"><span class="ir-label">Member Since</span><span class="ir-val">${m.stats.first_order_date}</span></div>
+      <div class="info-row"><span class="ir-label">Last Order</span><span class="ir-val">${m.stats.last_order_date}</span></div>
+      ${m.stats.days_since_last>=30?'<div class="lapsed-alert">⚠ This member hasn\'t ordered in '+m.stats.days_since_last+' days. A personal follow-up would go a long way.</div>':''} 
+      <a href="${waLink}" target="_blank" class="wa-btn" style="text-decoration:none;margin-top:12px">
+        <span>Send WhatsApp Follow-up</span>
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 11L11 2M11 2H6M11 2v5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </a>
+      ${m.call?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr)">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-l);margin-bottom:6px">Call History</div>
+        <div class="info-row"><span class="ir-label">Called on</span><span class="ir-val">${m.call.date}</span></div>
+        <div class="info-row"><span class="ir-label">Reordered after?</span><span class="ir-val" style="color:${m.call.reordered_after?'var(--sage)':'var(--earth)'}">${m.call.reordered_after?'Yes — '+m.call.days_to_reorder+' days later':'Not yet'}</span></div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-l);margin:8px 0 5px">Call Transcript</div>
+        <div class="call-transcript">${m.call.transcript}</div>
+      </div>`:''}
+    </div>
+    <div class="pc">
+      <div class="pc-title">Journey Track — click each order to expand</div>
+      ${trackHTML}
+    </div>
+  `;
+  
+  // Notes field
+  const savedNote = localStorage.getItem('note_'+email)||''
+  const noteCard = document.createElement('div');
+  noteCard.className='pc';
+  noteCard.innerHTML=`<div class="pc-title">Notes & Feedback</div>
+    <textarea id="member-note" style="width:100%;border:1px solid var(--bdr);border-radius:6px;padding:9px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--char);background:var(--cream);resize:vertical;min-height:70px;outline:none" placeholder="Add feedback or notes about this member…">${savedNote}</textarea>
+    <button onclick="saveNote('${email.replace(/'/g,"\'")}')" style="margin-top:7px;font-family:'DM Sans',sans-serif;font-size:11.5px;padding:6px 13px;border-radius:6px;border:1px solid var(--sage);background:var(--sage-l);color:var(--sage);cursor:pointer">Save note</button>`;
+  document.getElementById('detail-panel').appendChild(noteCard);
+}
+
+function toggleOrder(idx, email) {
+  const el=document.getElementById('ord-expand-'+idx);
+  if(el) el.classList.toggle('open');
+}
+function saveNote(email) {
+  const val=document.getElementById('member-note').value;
+  localStorage.setItem('note_'+email,val);
+  const btn=document.querySelector('[onclick*="saveNote"]');
+  if(btn){btn.textContent='Saved ✓';btn.style.background='var(--sage)';btn.style.color='white';setTimeout(()=>{btn.textContent='Save note';btn.style.background='var(--sage-l)';btn.style.color='var(--sage)'},1500);}
+}
+
+// ═══════════════════════════════════════
+// REPORTS
+// ═══════════════════════════════════════
+function renderReport() {
+  const dateVal=document.getElementById('report-date').value;
+  if(!dateVal) return;
+  const dayOrders=DATA.daily_orders[dateVal]||[];
+  const prevDate=Object.keys(DATA.daily_orders).filter(d=>d<dateVal).sort().slice(-1)[0];
+  const prevOrders=prevDate?DATA.daily_orders[prevDate]:[];
+  const prev7=Object.keys(DATA.daily_orders).filter(d=>d<dateVal&&d>=addDays(dateVal,-7));
+  const avg7=prev7.length?prev7.reduce((s,d)=>{
+    return s+(DATA.daily_orders[d]||[]).reduce((a,o)=>a+o.net,0);
+  },0)/prev7.length:0;
+
+  // New members on this date
+  const newMembers=DATA.members.filter(m=>m.stats.first_order_date===dateVal);
+  // 3rd order milestones
+  const m3=dayOrders.filter(o=>o.order_seq===3).map(o=>DATA.members.find(m=>m.email===o.email)).filter(Boolean);
+  // 5th order milestones
+  const m5=dayOrders.filter(o=>o.order_seq>=5).map(o=>DATA.members.find(m=>m.email===o.email)).filter(Boolean);
+  // First order follow-up (3 days ago)
+  // Follow-up window: first order placed 3-7 days ago
+  const callDateFrom=addDays(dateVal,-7);
+  const callDateTo=addDays(dateVal,-3);
+  const callMembers=DATA.members.filter(m=>m.stats.first_order_date>=callDateFrom && m.stats.first_order_date<=callDateTo);
+  // Not reordered — compute days relative to selected report date
+  const reportDate=new Date(dateVal);
+  const notReord=DATA.members.filter(m=>{
+    if(!m.stats.last_order_date) return false;
+    const lastD=new Date(m.stats.last_order_date);
+    const daysDiff=Math.floor((reportDate-lastD)/86400000);
+    return daysDiff>=30 && m.stats.last_order_date<dateVal;
+  });
+  // Unusual
+  const unusualDay=DATA.unusual_orders.filter(u=>u.date===dateVal);
+  // Day revenue
+  const dayRev=dayOrders.reduce((s,o)=>s+o.net,0);
+  // Product movement
+  const prodDay={};
+  dayOrders.forEach(o=>o.items.forEach(it=>{if(it.is_pp){prodDay[it.name]=(prodDay[it.name]||0)+it.qty;}}));
+  const topProdsDay=Object.entries(prodDay).sort((a,b)=>b[1]-a[1]);
+
+  // Build "Needs Attention Today" items
+  const attentionItems = [];
+  // A: Members in 3-7 day call window
+  callMembers.forEach(m=>{
+    attentionItems.push({
+      icon:'📞',
+      label:'Call follow-up needed',
+      text:`<strong>${m.name}</strong> placed their first order ${Math.round((new Date(dateVal)-new Date(m.stats.first_order_date))/86400000)} days ago — no follow-up yet.`,
+      action:'Call '+m.phone,
+      cls:'sage',
+      email: m.email,
+      isCall: true
+    });
+  });
+  // B: Unusual orders that day (not already actioned)
+  unusualDay.forEach(u=>{
+    attentionItems.push({
+      icon:'🔍',
+      label:'Unusual order',
+      text:`<strong>${u.member_name}</strong> ordered ${u.qty}× ${u.product.split(' - ')[0]} in one order. Check if this is bulk/gifting.`,
+      action:'Order '+u.order_name,
+      cls:'earth'
+    });
+  });
+
+  const attentionHTML = attentionItems.length
+    ? attentionItems.map(a=>`
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:var(--cream);border:1px solid var(--bdr);border-radius:8px;margin-bottom:7px">
+          <span style="font-size:18px;flex-shrink:0;margin-top:1px">${a.icon}</span>
+          <div style="flex:1">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted-l);margin-bottom:2px">${a.label}</div>
+            <div style="font-size:13px;color:var(--char);line-height:1.4">${a.text}</div>
+          </div>
+          ${a.isCall
+            ? callStatusDropdown(a.email, dateVal, a.cls)
+            : `<span style="font-size:11px;font-weight:500;color:var(--${a.cls});flex-shrink:0;margin-top:2px">${a.action}</span>`
+          }
+        </div>`).join('')
+    : `<div style="font-size:13px;color:var(--muted-l);padding:8px 0">Nothing urgent today. Good day! 🌾</div>`;
+
+  document.getElementById('report-content').innerHTML=`
+    <div class="report-card full" style="margin-bottom:14px;border-color:var(--sage-m);background:linear-gradient(135deg,var(--sage-l) 0%,var(--white) 60%)">
+      <div class="rc-title" style="color:var(--sage)">⚡ Needs Attention Today</div>
+      ${attentionHTML}
+    </div>
+    <div class="report-summary">
+      <div class="rs-card"><div class="rs-label">Orders today</div><div class="rs-val sage">${dayOrders.length}</div></div>
+      <div class="rs-card"><div class="rs-label">Revenue today</div><div class="rs-val earth">${fmtINR(dayRev)}</div></div>
+      <div class="rs-card"><div class="rs-label">New members</div><div class="rs-val">${newMembers.length}</div></div>
+      <div class="rs-card"><div class="rs-label">7-day avg revenue</div><div class="rs-val">${fmtINR(avg7)}</div></div>
+    </div>
+
+    <div class="report-grid">
+      <div class="report-card">
+        <div class="rc-title">New Members Today (${newMembers.length})</div>
+        ${newMembers.length?newMembers.map(m=>`<div class="r-member-row">
+          <div class="av sage" style="width:30px;height:30px;font-size:11px">${initials(m.name)}</div>
+          <div><div class="r-name">${m.name}</div><div class="r-meta">${m.phone} · ${m.zip}</div></div>
+          <div class="r-flag sage">Welcome!</div>
+        </div>`).join(''):`<div class="rc-empty">No new members on this date.</div>`}
+      </div>
+
+      <div class="report-card">
+        <div class="rc-title">Call Follow-ups Due (1st order placed 3–7 days ago)</div>
+        ${(()=>{
+          // Show carried-over from previous days
+          const carriedMembers = DATA.members.filter(m => {
+            if(m.stats.order_count !== 1) return false;
+            try {
+              const keys = Object.keys(localStorage).filter(k =>
+                k.startsWith('callstatus_' + m.email + '_') &&
+                k.replace('callstatus_' + m.email + '_','') < dateVal
+              );
+              return keys.some(k => localStorage.getItem(k) === 'not-called');
+            } catch(e) { return false; }
+          }).filter(m => !callMembers.includes(m));
+          if(!carriedMembers.length) return '';
+          return `<div style="background:#fff3e0;border:1px solid #ffcc80;border-radius:7px;padding:10px 12px;margin-bottom:10px">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#e65100;margin-bottom:8px">⏩ Carried over — marked Not Called previously</div>
+            ${carriedMembers.map(m=>`<div class="r-member-row" style="flex-wrap:wrap;gap:6px">
+              <div class="av sage" style="width:30px;height:30px;font-size:11px;flex-shrink:0">${initials(m.name)}</div>
+              <div style="flex:1;min-width:0"><div class="r-name">${m.name}</div><div class="r-meta">${m.phone}</div></div>
+              ${callStatusDropdown(m.email, dateVal, 'sage')}
+            </div>`).join('')}
+          </div>`;
+        })()}
+        ${callMembers.length?callMembers.map(m=>`<div class="r-member-row" style="flex-wrap:wrap;gap:6px">
+          <div class="av sage" style="width:30px;height:30px;font-size:11px;flex-shrink:0">${initials(m.name)}</div>
+          <div style="flex:1;min-width:0"><div class="r-name">${m.name}</div><div class="r-meta">${m.phone} · first order: ${m.stats.first_order_date}</div></div>
+          ${callStatusDropdown(m.email, dateVal, 'sage')}
+        </div>`).join(''):`<div class="rc-empty">No follow-up calls due today.</div>`}
+      </div>
+
+      <div class="report-card">
+        <div class="rc-title">3rd Order Milestones — Send Face Wash (${m3.length})</div>
+        ${m3.length?m3.map(m=>`<div class="r-member-row" style="flex-wrap:wrap;gap:6px">
+          <div class="av earth" style="width:30px;height:30px;font-size:11px;flex-shrink:0">${initials(m.name)}</div>
+          <div style="flex:1;min-width:0"><div class="r-name">${m.name}</div><div class="r-meta">${m.phone} · Send rose face wash</div></div>
+          ${callStatusDropdown(m.email, dateVal, 'earth')}
+        </div>`).join(''):`<div class="rc-empty">No 3rd order milestones today.</div>`}
+      </div>
+
+      <div class="report-card">
+        <div class="rc-title">5th Order Milestones — Send Grain (${m5.length})</div>
+        ${m5.length?m5.map(m=>`<div class="r-member-row" style="flex-wrap:wrap;gap:6px">
+          <div class="av purple" style="width:30px;height:30px;font-size:11px;background:var(--purple-l);color:var(--purple);flex-shrink:0">${initials(m.name)}</div>
+          <div style="flex:1;min-width:0"><div class="r-name">${m.name}</div><div class="r-meta">${m.phone} · Send grain packet</div></div>
+          ${callStatusDropdown(m.email, dateVal, 'purple')}
+        </div>`).join(''):`<div class="rc-empty">No 5th order milestones today.</div>`}
+      </div>
+
+      <div class="report-card full">
+        <div class="rc-title">Unusual Orders — Flagged for your attention (${unusualDay.length})</div>
+        ${unusualDay.length?unusualDay.map(u=>`<div class="unusual-row">
+          <div class="ur-head"><span class="ur-tag">Qty: ${u.qty}</span><span class="ur-name">${u.member_name}</span></div>
+          <div class="ur-detail">Ordered <strong>${u.qty}×</strong> ${u.product.split(' - ')[0]} — possible bulk buy or gifting. Worth a quick check.</div>
+        </div>`).join(''):`<div class="rc-empty">No unusual orders flagged for this date.</div>`}
+      </div>
+
+      <div class="report-card">
+        <div class="rc-title">Product Movement Today</div>
+        ${topProdsDay.length?`<table style="width:100%;font-size:12px;border-collapse:collapse">${topProdsDay.map(([p,q])=>`<tr style="border-bottom:1px solid var(--bdr)"><td style="padding:5px 0;color:var(--char)">${p.replace(/ - \d+.*$/i,'')}</td><td style="text-align:right;color:var(--sage);font-weight:500;padding:5px 0">${q} unit${q!==1?'s':''}</td></tr>`).join('')}</table>`:`<div class="rc-empty">No Prakriti products ordered on this date.</div>`}
+      </div>
+
+      <div class="report-card">
+        <div class="rc-title">Not Reordered in 30+ Days (${notReord.length} total)</div>
+        ${notReord.slice(0,6).map(m=>`<div class="r-member-row" style="flex-wrap:wrap;gap:6px">
+          <div class="av red" style="width:30px;height:30px;font-size:11px;flex-shrink:0">${initials(m.name)}</div>
+          <div style="flex:1;min-width:0"><div class="r-name">${m.name}</div><div class="r-meta">${m.stats.days_since_last} days silent · ${m.phone}</div></div>
+          ${callStatusDropdown(m.email, dateVal, 'red')}
+        </div>`).join('')}
+        ${notReord.length>6?`<div style="font-size:11px;color:var(--muted);margin-top:8px">+${notReord.length-6} more — go to Members page to see all.</div>`:''}
+      </div>
+
+      <div class="report-card full" style="background:linear-gradient(135deg,var(--sage-l) 0%,var(--white) 70%);border-color:var(--sage-m)">
+        <div class="rc-title" style="color:var(--sage)">🌱 Today's Progress</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div style="text-align:center;padding:10px">
+            <div style="font-size:28px;font-weight:300;color:var(--sage)">${newMembers.length}</div>
+            <div style="font-size:11px;color:var(--muted-l);margin-top:3px">new member${newMembers.length!==1?'s':''} today</div>
+          </div>
+          <div style="text-align:center;padding:10px;border-left:1px solid var(--bdr);border-right:1px solid var(--bdr)">
+            <div style="font-size:28px;font-weight:300;color:var(--earth)">${fmtINR(dayRev)}</div>
+            <div style="font-size:11px;color:var(--muted-l);margin-top:3px">revenue today</div>
+          </div>
+          <div style="text-align:center;padding:10px">
+            <div style="font-size:28px;font-weight:300;color:var(--purple)">${m3.length+m5.length}</div>
+            <div style="font-size:11px;color:var(--muted-l);margin-top:3px">milestone${(m3.length+m5.length)!==1?'s':''} reached</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--char-m);margin-top:12px;padding-top:10px;border-top:1px solid var(--bdr);line-height:1.5">
+          ${dayOrders.length>0
+            ? `${dayOrders.length} order${dayOrders.length!==1?'s':''} today · ${newMembers.length} new member${newMembers.length!==1?'s':''} joined the Prakriti family · ${m3.length+m5.length} milestone${(m3.length+m5.length)!==1?'s':''} reached. Every order is a step forward.`
+            : `No orders recorded on this date. Check a more recent date for today's live progress.`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function addDays(dateStr, n) {
+  const d=new Date(dateStr);
+  d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10);
+}
+
+
+// ═══════════════════════════════════════
+// PINCODE HEATMAP
+// ═══════════════════════════════════════
+const AREA_MAP = {
+  '560001':'MG Road / Brigade Road','560002':'Shivajinagar','560003':'Basavanagudi',
+  '560004':'Jayanagar','560005':'Rajajinagar','560006':'Malleswaram',
+  '560007':'Seshadripuram','560008':'Vijayanagar','560009':'Rajajinagar West',
+  '560010':'Yeshwantpur','560011':'Mahalakshmipuram','560012':'Nandini Layout',
+  '560013':'Peenya','560014':'Bagalagunte','560015':'Nagarbhavi',
+  '560016':'Banashankari','560017':'Kathriguppe','560018':'Girinagar',
+  '560019':'Uttarahalli','560020':'Kengeri','560021':'Kengeri Satellite Town',
+  '560022':'Padmanabhanagar','560023':'Banashankari 2nd Stage','560024':'JP Nagar',
+  '560025':'Sarakki','560026':'Kumaraswamy Layout','560027':'Subramanyapura',
+  '560028':'Talaghattapura','560029':'Konanakunte','560030':'Uttarahalli South',
+  '560032':'Koramangala','560033':'Indiranagar','560034':'HAL / Old Airport Rd',
+  '560035':'Domlur','560036':'Ejipura','560037':'Jalahalli / Mathikere',
+  '560038':'HBR Layout','560039':'Hebbal','560040':'Banaswadi',
+  '560041':'Kalyan Nagar','560042':'Kammanahalli','560043':'RT Nagar',
+  '560045':'Frazer Town','560046':'Cox Town','560047':'Cleveland Town',
+  '560048':'Ulsoor','560049':'Shivajinagar East','560050':'Lingarajapuram',
+  '560051':'Horamavu','560052':'Krishnarajapuram','560053':'CV Raman Nagar',
+  '560054':'Mahadevapura','560055':'Whitefield','560056':'Marathahalli',
+  '560057':'Bellandur','560058':'Sarjapur Road','560059':'HSR Layout',
+  '560060':'Electronic City','560061':'Bommanahalli','560062':'BTM Layout',
+  '560063':'Jayanagar East','560064':'Bannerghatta Road','560065':'Gottigere',
+  '560066':'Yelahanka','560067':'Thanisandra / Hebbal Kempapura','560068':'Vidyaranyapura',
+  '560069':'Dasarahalli','560070':'Nagasandra','560071':'Yeshwantpur North',
+  '560072':'Lottegollahalli','560073':'Jakkur','560074':'Yelahanka New Town',
+  '560075':'Kogilu','560076':'Kothanur / Hennur','560077':'Bettahalasur',
+  '560078':'Horamavu Agara','560079':'Ramamurthy Nagar','560080':'Kadugodi',
+  '560081':'Thubarahalli','560082':'Varthur','560083':'Gunjur',
+  '560085':'Arakere','560086':'Hongasandra','560087':'Bommasandra',
+  '560090':'Singasandra','560091':'Hulimangala','560092':'Electronic City Phase 2',
+  '560093':'Begur','560094':'Parappana Agrahara','560095':'Hulimavu',
+  '560097':'Bannerghatta','560098':'Anekal','560099':'Chandapura',
+  '560100':'Doddaballapur Rd / KR Puram','560102':'Sarjapur','560103':'Varthur / Whitefield East',
+  '560105':'Bagalur','560110':'Devanahalli','560114':'Hoskote',
+  '561203':'Doddaballapur','561204':'Nelamangala','562110':'Devanahalli Town',
+  '562125':'Hoskote Town','562157':'Anekal Town',
+};
+
+function buildHeatmap() {
+  const zips = Object.entries(DATA.zip_counts).sort((a,b)=>b[1]-a[1]);
+  const total = zips.reduce((s,[,c])=>s+c,0);
+  const max = zips[0][1];
+  const unique = zips.length;
+
+  // Cluster into hot (top 5), warm (6-15), rest
+  const hot = zips.slice(0,5);
+  const warm = zips.slice(5,15);
+  const rest = zips.slice(15);
+
+  const areaName = zip => AREA_MAP[zip] || 'Bangalore area';
+
+  document.getElementById('heatmap-content').innerHTML = `
+    <div class="heatmap-grid">
+
+      <div class="pc">
+        <div class="pc-title">Area breakdown — all ${unique} pincodes</div>
+        <div class="hm-bar-wrap">
+          ${zips.map(([z,c])=>`
+            <div class="hm-row">
+              <span class="hm-zip">${z}</span>
+              <span class="hm-area">${areaName(z)}</span>
+              <div class="hm-bar-outer"><div class="hm-bar-inner" style="width:${Math.round(c/max*100)}%"></div></div>
+              <span class="hm-count">${c}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+
+        <div class="pc">
+          <div class="pc-title">Summary</div>
+          <div class="hm-stat-grid">
+            <div class="hm-stat"><div class="hm-stat-label">Total members</div><div class="hm-stat-val sage">${total}</div></div>
+            <div class="hm-stat"><div class="hm-stat-label">Unique pincodes</div><div class="hm-stat-val">${unique}</div></div>
+            <div class="hm-stat"><div class="hm-stat-label">Top area</div><div class="hm-stat-val sage" style="font-size:13px;margin-top:2px">${areaName(hot[0][0])}</div></div>
+            <div class="hm-stat"><div class="hm-stat-label">Top pincode</div><div class="hm-stat-val">${hot[0][0]}</div></div>
+          </div>
+        </div>
+
+        <div class="pc">
+          <div class="pc-title">Dark store opportunity zones</div>
+          <div class="hm-cluster">
+            <div class="hm-cluster-title">🔥 Hottest areas (top 5)</div>
+            <div class="hm-cluster-chips">
+              ${hot.map(([z,c])=>`<span class="hm-chip hot">${areaName(z)} · ${c}</span>`).join('')}
+            </div>
+          </div>
+          <div class="hm-cluster" style="margin-top:12px">
+            <div class="hm-cluster-title">📍 Strong presence (6–15)</div>
+            <div class="hm-cluster-chips">
+              ${warm.map(([z,c])=>`<span class="hm-chip warm">${areaName(z)} · ${c}</span>`).join('')}
+            </div>
+          </div>
+          <div class="hm-cluster" style="margin-top:12px">
+            <div class="hm-cluster-title">🌱 Emerging areas (${rest.length} more)</div>
+            <div class="hm-cluster-chips">
+              ${rest.map(([z,c])=>`<span class="hm-chip">${z} · ${c}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="pc">
+          <div class="pc-title">What this means for Prakriti</div>
+          <div style="font-size:12.5px;color:var(--char-m);line-height:1.7">
+            <p style="margin-bottom:8px">Your members are spread across <strong>${unique} Bangalore neighbourhoods</strong>, but concentrated in North and East Bangalore — particularly around Yelahanka, Thanisandra, Hebbal, and Jalahalli.</p>
+            <p style="margin-bottom:8px">These clusters are a strong signal for where a <strong>dark store or community delivery hub</strong> would have the most immediate impact.</p>
+            <p>Areas like Whitefield and Electronic City also show presence, suggesting Prakriti resonates with both established residential zones and newer tech corridors.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════
+// MEMBERS BY MONTH STRIP
+// ═══════════════════════════════════════
+function buildMonthStrip() {
+  const counts = {};
+  DATA.members.forEach(m => {
+    const mo = m.stats.first_order_date.slice(0,7); // YYYY-MM
+    counts[mo] = (counts[mo]||0) + 1;
+  });
+  const monthNames = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const lastDataMonth = DATA.today.slice(0,7); // 2026-05
+  const sorted = Object.keys(counts).sort();
+  const wrap = document.getElementById('month-strip');
+  wrap.innerHTML = sorted.map(mo => {
+    const [y, m] = mo.split('-');
+    const isCurrent = mo === lastDataMonth;
+    const label = monthNames[parseInt(m)] + ' \'' + y.slice(2);
+    const tileCls=isCurrent?'current':'done';
+    const valCls=isCurrent?'sage':'done';
+    return `<div class="month-tile ${tileCls}">
+      <div class="mt-label">${label}${isCurrent?' (latest)':''}</div>
+      <div class="mt-val ${valCls}">${counts[mo]}</div>
+      <div class="mt-sub">new member${counts[mo]!==1?'s':''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// PROGRESS BAR
+// ═══════════════════════════════════════
+function buildProgress() {
+  const totalM = DATA.total_members;
+  const repeatM = DATA.repeat_members;
+  const repeatRate = Math.round(repeatM/totalM*100);
+  const atRisk = DATA.members.filter(m=>m.stats.tag==='At Risk').length;
+  const atRiskPct = Math.round(atRisk/totalM*100);
+  // First-order members who should have been called (3+ days ago, 1 order only)
+  const lastData = new Date(DATA.today);
+  const needCall = DATA.members.filter(m=>{
+    if(m.stats.order_count!==1) return false;
+    const d = new Date(m.stats.first_order_date);
+    return Math.floor((lastData-d)/86400000)>=3;
+  }).length;
+  const needCallPct = Math.round(needCall/totalM*100);
+
+  // Monthly momentum
+  const mRevs = DATA.monthly_revenue;
+  const mKeys = Object.keys(mRevs).sort();
+  const lastMo = mKeys[mKeys.length-1];
+  const prevMo = mKeys[mKeys.length-2];
+  const lastRev = Math.round(mRevs[lastMo]?.revenue||0);
+  const prevRev = Math.round(mRevs[prevMo]?.revenue||0);
+  const lastOrds = mRevs[lastMo]?.orders||0;
+  const prevOrds = mRevs[prevMo]?.orders||0;
+  const lastNew = DATA.members.filter(m=>m.stats.first_order_date.startsWith(lastMo)).length;
+  const prevNew = DATA.members.filter(m=>m.stats.first_order_date.startsWith(prevMo)).length;
+  const revDelta = prevRev>0?Math.round((lastRev-prevRev)/prevRev*100):0;
+  const newDelta = prevNew>0?Math.round((lastNew-prevNew)/prevNew*100):0;
+
+  const deltaBadge=(v,fmt)=>{
+    if(v>0) return `<span class="mom-delta up">▲ ${fmt(v)}</span>`;
+    if(v<0) return `<span class="mom-delta down">▼ ${fmt(Math.abs(v))}</span>`;
+    return `<span class="mom-delta flat">— flat</span>`;
+  };
+
+  // Progress bar renderer
+  const bar=(val,target,cls,label,subleft,subright)=>{
+    const fillPct = Math.min(100, Math.round(val/target*100));
+    const targetLinePos = 100; // target line always at end
+    return `<div class="prog-item">
+      <div class="prog-head">
+        <span class="prog-name">${label}</span>
+        <span class="prog-pct ${cls}">${val}% <span style="font-weight:300;color:var(--muted-l)">/ ${target}% target</span></span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill ${cls}" style="width:${fillPct}%;transition-delay:.1s"></div>
+      </div>
+      <div class="prog-meta"><span>${subleft}</span><span>${subright}</span></div>
+    </div>`;
+  };
+
+  // Reverse bar (lower is better)
+  const barReverse=(val,target,label,subleft,subright)=>{
+    const cls = val<=target?'good':val<=target*1.5?'warn':'bad';
+    const fillPct = Math.min(100, Math.round(val/50*100)); // show out of 50% max
+    return `<div class="prog-item">
+      <div class="prog-head">
+        <span class="prog-name">${label}</span>
+        <span class="prog-pct ${cls}">${val}% <span style="font-weight:300;color:var(--muted-l)">/ target below ${target}%</span></span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill ${cls}" style="width:${fillPct}%;transition-delay:.2s"></div>
+      </div>
+      <div class="prog-meta"><span>${subleft}</span><span>${subright}</span></div>
+    </div>`;
+  };
+
+  const repeatCls = repeatRate>=40?'good':repeatRate>=25?'warn':'bad';
+
+  document.getElementById('progress-content').innerHTML = `
+    <div class="prog-section">
+      <div class="prog-section-title">⚠ Attention Needed — things requiring sustained effort</div>
+
+      ${bar(repeatRate,45,repeatCls,
+        'Repeat Rate',
+        repeatM+' of '+totalM+' members reordered',
+        'Target: 45% · Currently: '+repeatRate+'%'
+      )}
+
+      ${barReverse(atRiskPct,15,
+        'Members Not Reordering (38+ days)',
+        atRisk+' members silent 38+ days',
+        'Target: below 15% · Currently: '+atRiskPct+'%'
+      )}
+
+      ${barReverse(needCallPct,5,
+        'First-Order Members Awaiting Follow-up Call',
+        needCall+' members ordered 3+ days ago, not yet called',
+        'Target: below 5% pending · Currently: '+needCallPct+'%'
+      )}
+    </div>
+
+    <div class="prog-section" style="border-color:#a8d8b8;background:linear-gradient(135deg,#edf7f0 0%,var(--white) 60%)">
+      <div class="prog-section-title" style="color:#2e7060;border-color:#a8d8b8">✅ What's Going Well — genuine progress to celebrate</div>
+
+      ${(()=>{
+        const wins=[];
+
+        // Win 1: Champion members exist
+        const champs=DATA.members.filter(m=>m.stats.tag==='Champion');
+        if(champs.length) wins.push(`<div class="prog-item">
+          <div class="prog-head"><span class="prog-name">Champion Members</span><span class="prog-pct good">${champs.length} members</span></div>
+          <div class="prog-track"><div class="prog-fill good" style="width:${Math.min(100,champs.length*20)}%;transition-delay:.1s"></div></div>
+          <div class="prog-meta"><span>${champs.map(m=>m.name.split(' ')[0]).join(', ')} — ordering consistently</span><span>Every champion started as a first order</span></div>
+        </div>`);
+
+        // Win 2: Founding members still active
+        const founders=DATA.members.filter(m=>m.stats.first_order_date==='2026-01-28'&&m.stats.order_count>=2);
+        if(founders.length) wins.push(`<div class="prog-item">
+          <div class="prog-head"><span class="prog-name">Founding Members Still Active</span><span class="prog-pct good">${founders.length} of launch-day members</span></div>
+          <div class="prog-track"><div class="prog-fill good" style="width:${Math.min(100,founders.length*25)}%;transition-delay:.2s"></div></div>
+          <div class="prog-meta"><span>Ordered on Jan 28 and came back — the strongest signal of trust</span><span>Launch day: 2026-01-28</span></div>
+        </div>`);
+
+        // Win 3: Geographic spread
+        const zipCount=Object.keys(DATA.zip_counts).length;
+        const zipPct=Math.min(100,Math.round(zipCount/100*100));
+        wins.push(`<div class="prog-item">
+          <div class="prog-head"><span class="prog-name">Bangalore Neighbourhoods Reached</span><span class="prog-pct good">${zipCount} pincodes</span></div>
+          <div class="prog-track"><div class="prog-fill good" style="width:${zipPct}%;transition-delay:.3s"></div></div>
+          <div class="prog-meta"><span>93 unique Bangalore areas now have Prakriti members</span><span>Target: 150 pincodes</span></div>
+        </div>`);
+
+        // Win 4: Revenue growth Jan → Mar
+        const janRev=Math.round(DATA.monthly_revenue['2026-01']?.revenue||0);
+        const marRev=Math.round(DATA.monthly_revenue['2026-03']?.revenue||0);
+        if(janRev>0&&marRev>0){
+          const growthX=Math.round(marRev/janRev);
+          wins.push(`<div class="prog-item">
+            <div class="prog-head"><span class="prog-name">Revenue Growth Jan → Mar</span><span class="prog-pct good">${growthX}× in 2 months</span></div>
+            <div class="prog-track"><div class="prog-fill good" style="width:${Math.min(100,growthX*20)}%;transition-delay:.4s"></div></div>
+            <div class="prog-meta"><span>₹${janRev.toLocaleString('en-IN')} in Jan → ₹${marRev.toLocaleString('en-IN')} in Mar</span><span>Strong early growth trajectory</span></div>
+          </div>`);
+        }
+
+        // Win 5: Fast reorderers (lightning reorders within 7 days)
+        const lightning=DATA.members.filter(m=>{
+          if(m.orders.length<2) return false;
+          return Math.floor((new Date(m.orders[1].date)-new Date(m.orders[0].date))/86400000)<=7;
+        });
+        if(lightning.length) wins.push(`<div class="prog-item">
+          <div class="prog-head"><span class="prog-name">Members Who Reordered Within 7 Days</span><span class="prog-pct good">${lightning.length} members</span></div>
+          <div class="prog-track"><div class="prog-fill good" style="width:${Math.min(100,lightning.length*15)}%;transition-delay:.5s"></div></div>
+          <div class="prog-meta"><span>Ordered again within a week — instant trust, instant habit</span><span>The strongest conversion signal</span></div>
+        </div>`);
+
+        return wins.join('');
+      })()}
+    </div>
+
+    <div class="momentum-grid">
+      <div class="mom-card">
+        <div class="mom-title">Revenue Momentum</div>
+        <div class="mom-row">
+          <span class="mom-label">This month</span>
+          <span class="mom-val">₹${lastRev.toLocaleString('en-IN')}</span>
+        </div>
+        <div class="mom-row">
+          <span class="mom-label">Last month</span>
+          <span class="mom-val">₹${prevRev.toLocaleString('en-IN')}</span>
+        </div>
+        <div class="mom-row">
+          <span class="mom-label">Change</span>
+          ${deltaBadge(revDelta,v=>v+'%')}
+        </div>
+      </div>
+      <div class="mom-card">
+        <div class="mom-title">New Members Momentum</div>
+        <div class="mom-row">
+          <span class="mom-label">This month</span>
+          <span class="mom-val">${lastNew} members</span>
+        </div>
+        <div class="mom-row">
+          <span class="mom-label">Last month</span>
+          <span class="mom-val">${prevNew} members</span>
+        </div>
+        <div class="mom-row">
+          <span class="mom-label">Change</span>
+          ${deltaBadge(newDelta,v=>v+'%')}
+        </div>
+      </div>
+    </div>
+
+    <div class="prog-section">
+      <div class="prog-section-title">📈 Monthly targets — new members</div>
+      ${bar(lastNew,60,lastNew>=60?'good':lastNew>=40?'warn':'bad',
+        'New members this month (target: 60)',
+        lastNew+' joined in current month',
+        'Based on March peak of 70'
+      )}
+      ${bar(lastOrds,80,lastOrds>=80?'good':lastOrds>=50?'warn':'bad',
+        'Orders this month (target: 80)',
+        lastOrds+' orders placed',
+        'March had 246 orders — partial month shown'
+      )}
+    </div>
+
+    <div style="background:var(--sage-l);border:1px solid var(--sage-m);border-radius:10px;padding:14px 18px;font-size:12px;color:var(--char-m);line-height:1.6">
+      <strong style="color:var(--sage)">How this section works:</strong> These bars reflect the current state of your data (Jan 28 – May 5, 2026). 
+      Once this dashboard is connected to live Shopify data, every new order will move these numbers in real time. 
+      A reorder by Janani Ji tomorrow will nudge the repeat rate bar forward. Targets are suggested — you can adjust them anytime.
+    </div>
+  `;
+
+  // Animate bars after render
+  setTimeout(()=>{
+    document.querySelectorAll('.prog-fill').forEach(el=>{
+      const w=el.style.width; el.style.width='0'; 
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.width=w;}));
+    });
+  },50);
+}
+
+
+// ═══════════════════════════════════════
+// CALLS IMPACT PAGE
+// ═══════════════════════════════════════
+const CALL_HIGHLIGHTS = [
+  {name:'Vindhya Harish',date:'Apr 5',reordered:true,tag:'Taste & Memory',color:'sage',
+   quote:'It reminded me of my childhood — how my mother used to prepare rotis and even ragi balls. The taste felt very authentic.',
+   meta:'Reordered 20 days after the call · Following Satvic for 4–5 years'},
+  {name:'Anjali S',date:'Apr 5',reordered:true,tag:'Trust',color:'sage',
+   quote:'I was actually waiting for you to launch products. It doesn\'t feel like just business.',
+   meta:'Reordered 27 days after the call · Also flagged an app bug that needed fixing'},
+  {name:'Chaya H',date:'Apr 5',reordered:true,tag:'17 Years, No Hospital',color:'sage',
+   quote:'In the last 17 years, my family has not needed hospital visits, and I believe it is because of our diet. Good health means fewer medical expenses. This is worth paying for.',
+   meta:'Reordered 26 days after the call · Runs her own small organic farm'},
+  {name:'Sujith Nayak',date:'Apr 23',reordered:true,tag:'1-Day Reorder',color:'sage',
+   quote:'The Raja Mudi is very different. We liked the one you sent us. Later it was out of stock so we couldn\'t get it again — that is why I tried to reorder.',
+   meta:'Reordered just 1 day after the call · Switched from Organic Mandya brand'},
+  {name:'Ruchi Pandey (Prity)',date:'Apr 15',reordered:true,tag:'Switched from Tata',color:'sage',
+   quote:'I have stopped buying grains from Tata and other previously trusted brands after trying Prakriti. I actively share samples from my own kitchen with friends and family.',
+   meta:'Reordered 19 days after the call · Now spreading the word from her own kitchen'},
+  {name:'R. Janani',date:'Apr 23',reordered:false,tag:'Lifestyle Impact',color:'purple',
+   quote:'After joining Satvic, I\'m trying to be very conscious about products. Even my daughter — she is just 10 years old — she follows me. She has stopped drinking cola. When we go to shops, she checks labels before buying.',
+   meta:'Called Prakriti "our shop" naturally · Plans to shift all groceries when she returns from Chennai'},
+  {name:'Namratha',date:'Apr 23',reordered:false,tag:'Book Impact',color:'purple',
+   quote:'What they\'re doing is really, really great. I love your channel, and even the book Happy Revolution — I finished it in four days. It made my life so much easier and better. My health is improving.',
+   meta:'Read Happy Revolution in 4 days · Decided to reorder after Riya\'s assurance on packaging'},
+  {name:'Kanchana Jagatti',date:'Apr 23',reordered:false,tag:'Health Shift',color:'earth',
+   quote:'I feel very sleepy after having white rice, because of the glucose rush. But with this rice, that has reduced a lot. I can have rice without worrying about that cloudiness later.',
+   meta:'Student in hostel, making conscious choices alone · Wants kodo millet, barnyard millet added'},
+  {name:'Pushpa M',date:'Apr 15',reordered:false,tag:'Doctor\'s Recognition',color:'earth',
+   quote:'A naturopathy doctor from Kerala was visibly impressed by my knowledge and lifestyle — which she attributed entirely to the Satvic Movement. She praised the team for educating people before they even need to seek professional help.',
+   meta:'Following Satvic for 6+ years · Scaled up to bulk 5kg Rajamudi purchase after testing against all other organic sources'},
+  {name:'Rakshithaganesh G',date:'Apr 15',reordered:false,tag:'5–7kg Without Exercise',color:'sage',
+   quote:'I cooked only satvic dishes for 3 continuous months with my sister and we lost around 5–7 kg without any exercise or walking. After eating satvic meals, my stomach feels happy. I feel the difference when I eat non-satvic food.',
+   meta:'5-year-old daughter loves the products · Husband said the atta is "very nice compared to other flours"'},
+  {name:'Vijay Reddy',date:'May 6',reordered:false,tag:'Shipped to USA',color:'purple',
+   quote:'His friend in the USA wanted Prakriti so eagerly that — despite being abroad — she asked Vijay to order it and ship it to her. Her conviction felt very beautiful.',
+   meta:'Riya\'s note: "I want to speak to her because her conviction felt very beautiful"'},
+  {name:'Divya Aiyappa',date:'Apr 5',reordered:false,tag:'Digestive Difference',color:'earth',
+   quote:'The wheat flour specifically suits her digestion better than other brands. She previously had stomach issues with other flours when making chapati and roti.',
+   meta:'From a rural background, using organic for years · Has a personal recipe book, experimenting for 5 years'},
+];
+
+const CALL_PERIODS = [
+  {period:'Apr 5–15',calls:47,reorders:16,note:'Earliest calls — most time to convert'},
+  {period:'Apr 15–22',calls:20,reorders:5,note:'Growing confidence in approach'},
+  {period:'Apr 23–30',calls:27,reorders:2,note:'Shorter window — some still pending'},
+  {period:'May 1–6',calls:28,reorders:0,note:'Too recent — data ends May 5'},
+];
+
+function buildCallsPage() {
+  const ci = DATA.call_impact;
+  const reordered = ci.reordered_members;
+
+  // Member tag lookup
+  const tagMap = {};
+  DATA.members.forEach(m => { tagMap[m.email] = m.stats; });
+
+  const avCls = tag => tag==='Champion'||tag==='Loyal'?'sage':tag==='Growing'?'earth':tag==='At Risk'?'red':'sage';
+
+  // Build priority follow-up list (top 10 pending April members by pre-call spend)
+  const pendingPriority = DATA.members.filter(m=>
+    m.call && !m.call.reordered_after && m.call.date < '2026-05-01'
+  ).sort((a,b)=>b.stats.total_spend-a.stats.total_spend).slice(0,10);
+
+  document.getElementById('calls-content').innerHTML = `
+    <div class="pg-head">
+      <div class="pg-title">Calls Impact</div>
+      <div class="pg-sub">122 personal calls · Apr 5 – May 6, 2026 · verified against Shopify order data</div>
+    </div>
+
+    <!-- HERO STATS -->
+    <div class="ci-hero">
+      <div class="ci-hero-title">The work you cannot see on a spreadsheet.</div>
+      <div class="ci-hero-sub">Every number here represents a real conversation, a real person, a real relationship built.</div>
+      <div class="ci-stats">
+        <div class="ci-stat">
+          <div class="ci-stat-num">${ci.total_calls}</div>
+          <div class="ci-stat-label">Calls made</div>
+        </div>
+        <div class="ci-stat">
+          <div class="ci-stat-num">${ci.reordered_count}</div>
+          <div class="ci-stat-label">Reordered after call</div>
+        </div>
+        <div class="ci-stat">
+          <div class="ci-stat-num">${ci.april_conversion_rate}%</div>
+          <div class="ci-stat-label">April conversion rate</div>
+        </div>
+        <div class="ci-stat">
+          <div class="ci-stat-num">${ci.avg_days_to_reorder}d</div>
+          <div class="ci-stat-label">Avg days to reorder</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW CONVERSION IS CALCULATED -->
+    <!-- SENTIMENT SUMMARY -->
+    <div class="ci-section">
+      <div class="ci-section-title">What the 99 who haven't reordered yet told us</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px">
+        <div class="pc" style="border-color:var(--red-m)">
+          <div class="pc-title" style="color:var(--red)">Top blockers to reorder</div>
+          <div style="font-size:12.5px;color:var(--char-m);line-height:1.9">
+            <div>💰 <strong>Price gap</strong> — most common. Members accept a 20–30% premium but current pricing feels too wide for daily staples like atta and rice</div>
+            <div>🪲 <strong>Toor dal quality</strong> — smoky smell and insects reported by 8+ members. A resolved batch issue, but it broke trust</div>
+            <div>📦 <strong>App delivery charge glitch</strong> — showing ₹350–600 on small orders, causing cart abandonment</div>
+            <div>🏠 <strong>Out of Bangalore</strong> — at least 12 members called while travelling or in their hometown</div>
+            <div>📦 <strong>Still in stock</strong> — several members genuinely haven't finished their first order yet</div>
+          </div>
+        </div>
+        <div class="pc" style="border-color:var(--sage-m)">
+          <div class="pc-title" style="color:var(--sage)">What keeps them warm (not lost)</div>
+          <div style="font-size:12.5px;color:var(--char-m);line-height:1.9">
+            <div>📞 <strong>The call itself</strong> — multiple members said "no one calls like this." Several said they will order because of it</div>
+            <div>🌾 <strong>Product quality felt</strong> — taste difference was noticed, especially jaggery and rice</div>
+            <div>📖 <strong>Trust in the movement</strong> — not in Prakriti specifically yet, but in Satvic Movement as a whole</div>
+            <div>🔁 <strong>Intent to reorder</strong> — at least 35 of 70 pending April members explicitly said they plan to reorder once stock finishes or they return to Bangalore</div>
+            <div>👨‍👩‍👧 <strong>Family is using it</strong> — many said the family liked it even if they hadn't reordered yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HIGHLIGHTED TRANSCRIPTS -->
+    <div class="ci-section">
+      <div class="ci-section-title">What members actually said — real voices, real conversations</div>
+      <div class="quote-grid">
+        ${CALL_HIGHLIGHTS.map(h => `
+          <div class="quote-card ${h.color}">
+            <span class="quote-tag ${h.color}">${h.tag}</span>
+            <div class="quote-text">${h.quote}</div>
+            <div class="quote-name">${h.name} &nbsp;·&nbsp; ${h.date} ${h.reordered ? '<span class="tag called-converted" style="margin-left:6px">✓ Reordered after call</span>' : ''}</div>
+            <div class="quote-meta">${h.meta}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- MEMBERS WHO REORDERED + THEIR TAGS -->
+    <div class="ci-section">
+      <div class="ci-section-title">23 members who reordered after the call — with their health tags</div>
+      <div class="member-tag-grid">
+        ${reordered.map(r => {
+          const m = DATA.members.find(x => x.name === r.name || (x.call && x.call.reorder_date === r.reorder_date && Math.abs(new Date(x.stats.last_order_date) - new Date(r.reorder_date)) < 86400000*2));
+          const stats = m ? m.stats : null;
+          const tag = stats ? stats.tag : 'Growing';
+          const cls = tag==='Champion'?'champion':tag==='Loyal'?'loyal':tag==='Growing'?'growing':tag==='At Risk'?'risk':'new';
+          const avColor = tag==='Champion'||tag==='Loyal'?'sage':tag==='Growing'?'earth':'sage';
+          const ini = r.name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+          return `<div class="mtg-card">
+            <div class="mtg-av av ${avColor}">${ini}</div>
+            <div class="mtg-info">
+              <div class="mtg-name">${r.name}</div>
+              <div class="mtg-detail">Called ${r.call_date} → reordered ${r.reorder_date} (${r.days}d later)</div>
+            </div>
+            <span class="tag ${cls} mtg-badge">${tag}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- WHAT THE CALLS REVEALED -->
+    <div class="ci-section">
+      <div class="ci-section-title">Priority follow-up list — who to call next</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">April-called members who haven't reordered yet, ranked by total spend before the call. High spend + long silence = highest priority.</div>
+      <div id="priority-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+      <div style="font-size:11.5px;color:var(--muted-l);margin-top:10px">Click any member to view their profile in the Members page.</div>
+    </div>
+
+    <div class="pc" style="border-color:var(--sage-m)">
+      <div class="pc-title">What 122 conversations revealed — for Harsh</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12.5px;color:var(--char-m);line-height:1.7">
+        <div>
+          <div style="font-weight:500;color:var(--char);margin-bottom:6px">Top reasons for not reordering</div>
+          <div>1. Price gap vs market alternatives (most common)</div>
+          <div>2. Toor dal quality issues — smoky smell, insects</div>
+          <div>3. Out of stock or currently out of Bangalore</div>
+          <div>4. App delivery charge glitch showing inflated amounts</div>
+          <div>5. Products still in stock — not yet finished</div>
+        </div>
+        <div>
+          <div style="font-weight:500;color:var(--char);margin-bottom:6px">Top reasons for trust & loyalty</div>
+          <div>1. Satvic Movement's transparency and values</div>
+          <div>2. Taste difference felt immediately</div>
+          <div>3. Digestion improvement noticed by multiple members</div>
+          <div>4. Personal call itself — "no one calls like this"</div>
+          <div>5. Packaging and eco-conscious approach</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Populate priority follow-up list
+  const pl = document.getElementById('priority-list');
+  if(pl && pendingPriority.length) {
+    pl.innerHTML = pendingPriority.map((m,i) => {
+      const ini = m.name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+      const avColor = m.stats.tag==='Champion'||m.stats.tag==='Loyal'?'sage':m.stats.tag==='Growing'?'earth':'red';
+      const tagCl = m.stats.tag==='Champion'?'champion':m.stats.tag==='Loyal'?'loyal':m.stats.tag==='Growing'?'growing':m.stats.tag==='At Risk'?'risk':'new';
+      return `<div class="mtg-card" style="cursor:pointer" onclick="filterAndGo('all');setTimeout(()=>selectMember('${m.email.replace(/'/g,"\'")}'),300)">
+        <div style="font-size:11px;font-weight:600;color:var(--muted-l);min-width:18px">#${i+1}</div>
+        <div class="mtg-av av ${avColor}">${ini}</div>
+        <div class="mtg-info">
+          <div class="mtg-name">${m.name}</div>
+          <div class="mtg-detail">₹${Math.round(m.stats.total_spend).toLocaleString('en-IN')} total · called ${m.call.date} · ${m.stats.days_since_last}d silent</div>
+        </div>
+        <span class="tag ${tagCl} mtg-badge">${m.stats.tag}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ═══════════════════════════════════════
+// SIDEBAR TOGGLE
+// ═══════════════════════════════════════
+// ═══════════════════════════════════════
+// CALL STATUS TRACKING
+// ═══════════════════════════════════════
+function getCallKey(email, reportDate) {
+  return 'callstatus_' + email + '_' + reportDate;
+}
+
+function getCallStatus(email, reportDate) {
+  try { return localStorage.getItem(getCallKey(email, reportDate)) || 'not-called'; }
+  catch(e) { return 'not-called'; }
+}
+
+function setCallStatus(email, reportDate, status) {
+  try { localStorage.setItem(getCallKey(email, reportDate), status); }
+  catch(e) {}
+}
+
+// Get all "not-called" entries from previous dates up to but not including dateVal
+function getCarriedOver(email, beforeDate) {
+  try {
+    const keys = Object.keys(localStorage).filter(k =>
+      k.startsWith('callstatus_' + email + '_') &&
+      k.replace('callstatus_' + email + '_', '') < beforeDate
+    );
+    const notCalledDates = keys.filter(k => localStorage.getItem(k) === 'not-called')
+                               .map(k => k.replace('callstatus_' + email + '_', ''))
+                               .sort();
+    return notCalledDates.length ? notCalledDates[notCalledDates.length - 1] : null;
+  } catch(e) { return null; }
+}
+
+function callStatusDropdown(email, reportDate, cls) {
+  const status = getCallStatus(email, reportDate);
+  const carried = getCarriedOver(email, reportDate);
+  const carriedBadge = carried ? `<span class="carried-badge">⏩ From ${carried}</span>` : '';
+  return `${carriedBadge}<select class="call-status-select ${status}" onchange="onCallStatusChange(this,'${email.replace(/'/g,"\\'")}','${reportDate}')">
+    <option value="not-called" ${status==='not-called'?'selected':''}>Not Called</option>
+    <option value="called" ${status==='called'?'selected':''}>Called ✓</option>
+  </select>`;
+}
+
+function onCallStatusChange(sel, email, reportDate) {
+  const status = sel.value;
+  setCallStatus(email, reportDate, status);
+  sel.className = 'call-status-select ' + status;
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function initDashboard() {
+  if (!DATA) return;
+  // Dynamic greeting
+  (function(){
+    const h = new Date().getHours();
+    const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const el = document.getElementById('dash-greeting');
+    if(el) el.textContent = g + ' — here\'s Prakriti today.';
+  })();
+  // Report date
+  (function(){
+    const today = new Date().toISOString().slice(0,10);
+    const lastData = DATA.today;
+    document.getElementById('report-date').value = today <= lastData ? today : lastData;
+  })();
+  buildMetrics();
+  buildMonthStrip();
+  buildRevChart('monthly');
+  buildStageChart();
+  buildProductChart();
+  buildFreqChart();
+  buildZipTable();
+  buildInsights();
+  showPage('dashboard');
+  updateSidebarCounts();
+}
+
+// Start the app
+loadData();
+</script>
+</body>
+</html>
